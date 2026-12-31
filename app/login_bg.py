@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The sign-in screen's left panel, its background and particle layer, and
-the transition that follows signing in.
+"""The sign-in screen's left panel, its background, and the transition that
+follows signing in.
 
 One resolver feeds the three screens that show the panel (sign in, MFA
 challenge, MFA setup) and the Settings > Login Screen
 preview, so they all paint the same thing. The background is one of four
 types:
 
-  wave      the soft wave gradient rendered by login_fx.js (2-5 colors)
+  image     an uploaded picture, or one from the File Browser
   gradient  a CSS gradient: linear, radial or conic, any direction or
             position, optionally repeating
   solid     one color
@@ -18,10 +18,15 @@ back loses nothing.
 """
 
 import json
+import os
 import re
+from functools import lru_cache
 
-MODES = ("wave", "gradient", "solid", "dynbg")
-DEFAULT_WAVE = ["#16c2ba", "#1883d5", "#5a1ce5"]
+from flask import current_app, url_for
+
+MODES = ("image", "gradient", "solid", "dynbg")
+# The colors of the wave, a type there used to be: see _saved_mode().
+WAVE = ["#16c2ba", "#1883d5", "#5a1ce5"]
 DEFAULT_SOLID = "#1153e7"
 MIN_COLORS, MAX_COLORS = 2, 5
 
@@ -53,21 +58,18 @@ DEFAULT_GRADIENT = {
 LOGO_ADAPT = ("off", "light", "dark", "both")
 
 # What plays between signing in and the app (static/js/login_transitions/).
-# The flights need WebGL 2; a browser without it gets the spectrum.
-FLIGHTS = ("strata", "lattice", "basalt", "veil", "stream")
-TRANSITIONS = ("off", "spectrum", *FLIGHTS)
+# All need WebGL 2; without it the screen just opens.
+FLIGHTS = ("spectrum", "strata", "basalt", "stream")
+TRANSITIONS = ("off", *FLIGHTS)
 # Saved under the name of one that is gone: what took its place.
-REPLACED = {"prism": "strata"}
-
-EFFECTS = ("off", "network", "stars", "fireflies", "bubbles", "snow", "waves", "orbits", "rain")
+REPLACED = {"prism": "strata", "lattice": "strata", "veil": "spectrum"}
 
 # The sign-in screen of a new install, until an admin changes it: the
 # mesh-gradient dynamic background with a random pastel palette in light
-# mode and a muted one in dark, no particle layer, the fellowship logo
-# recolored with the text in dark mode, and Stream on the way in. The settings row's column defaults
-# read these (app/models/site_settings.py), so they apply to a row created from now on;
-# an install that already has one keeps what it shows today, including the
-# wave that a row with no saved type falls back to in resolve().
+# mode and a muted one in dark, the fellowship logo recolored with the text
+# in dark mode, and Stream on the way in. The settings row's column defaults
+# read these (app/models/site_settings.py), so they apply to a row created
+# from now on; an install that already has one keeps what it shows today.
 NEW_INSTALL = {
     "login_bg_mode": "dynbg",
     "login_bg_dynamic_key": "mesh-gradient",
@@ -91,8 +93,6 @@ NEW_INSTALL = {
             "v": 2,
         }
     ),
-    "login_particle_effect": "off",
-    "login_particle_speed": 30,
     "login_logo_adapt": "dark",
     "login_transition": "stream",
 }
@@ -173,8 +173,8 @@ def gradient_css(g):
 # The panel's title, button and footer logo are white, and turn
 # near-black once white would fall below 3:1 contrast (WCAG AA for large
 # text), which is a background of relative luminance 0.30. The stricter
-# midpoint (0.179) would turn the default teal-to-violet wave's text
-# black. Kept in step with the copy in static/js/login_appearance.js.
+# midpoint (0.179) would turn the text black on a mid blue or teal. Kept in
+# step with the copy in static/js/login_ink.js.
 INK_SPLIT = 0.30
 # A dynamic background is the page colour with the palette painted
 # over part of it; how much depends on the recipe (blobs and meshes
@@ -236,6 +236,75 @@ def _json_list(v):
     return out if isinstance(out, list) else None
 
 
+# The width and height, at most, of the picture a visitor is sent.
+IMAGE_SIZE = 1920
+
+
+def image_file(site):
+    """The stored name of the background picture, or None when there is none
+    or its file is gone. Fitted into IMAGE_SIZE where that can be done."""
+    from . import thumbnails
+
+    stored = getattr(site, "login_bg_image_filename", None)
+    folder = current_app.config["UPLOAD_FOLDER"]
+    if not stored or not os.path.isfile(os.path.join(folder, stored)):
+        return None
+    return thumbnails.ensure_thumb(stored, IMAGE_SIZE) or stored
+
+
+def image_url(image):
+    """Where the picture ``image_file`` named is served, or "". The start of
+    its name is in there, so another picture has another address."""
+    return url_for("public.site_login_image", v=image[:12]) if image else ""
+
+
+@lru_cache(maxsize=8)
+def _image_luminance(path):
+    """How light a picture is where the panel's text stands: the lower two
+    thirds of what an upright panel shows of it. A vector picture goes by its
+    PNG twin (_save_upload); None without one."""
+    from PIL import Image, ImageOps
+
+    if path.lower().endswith(".svg"):
+        path = path[:-4] + ".png"
+    try:
+        with Image.open(path) as im:
+            im.draft("RGB", (256, 256))
+            small = ImageOps.fit(im.convert("RGB"), (18, 24))
+    except (OSError, ValueError):
+        return None
+    pixels = list(small.crop((0, 8, 18, 24)).getdata())
+    return mean_luminance("#{:02x}{:02x}{:02x}".format(*p) for p in pixels)
+
+
+def _saved_mode(site, colors, solid):
+    """The background type, and the gradient settings that go with it. Wave is
+    now a gradient in its colors, and so is a row from before there were
+    types, unless it held just one color."""
+    mode = getattr(site, "login_bg_mode", None)
+    gradient = normalize_gradient(getattr(site, "login_bg_gradient_json", None))
+    if mode in MODES:
+        return mode, gradient
+    if mode != "wave" and solid and not (colors and len(colors) >= MIN_COLORS):
+        return "solid", gradient
+    return "gradient", normalize_gradient({"angle": 170, "colors": clean_colors(colors, WAVE)})
+
+
+def _dynbg_look(site):
+    """The colors of the chosen dynamic background, and in which theme modes
+    it is light. Resolved once here, so a random palette and the text color
+    chosen for it come from the same roll."""
+    from . import dynbg as _dynbg
+
+    cfg = _dynbg.decode_config(getattr(site, "login_bg_dynbg_config_json", None))
+    colors = _dynbg.resolve_colors(cfg)
+    blocks = cfg.get("modes") or {}
+    return colors, {
+        m: dynbg_luminance(site.login_bg_dynamic_key, blocks.get(m), colors.get(m), m) > INK_SPLIT
+        for m in ("light", "dark")
+    }
+
+
 def resolve(site):
     """Everything the panel needs to paint, with defaults filled in."""
     if site is None:
@@ -244,56 +313,33 @@ def resolve(site):
         from types import SimpleNamespace
 
         site = SimpleNamespace(**NEW_INSTALL)
-    legacy_colors = _json_list(getattr(site, "login_bg_colors", None))
-    solid = hex_or_none(getattr(site, "login_bg_color", None))
-    mode = getattr(site, "login_bg_mode", None)
-    if mode not in MODES:
-        # Saved before the background types existed: two or more colors
-        # meant the wave, one color meant solid, nothing meant the
-        # default wave.
-        mode = "wave" if (legacy_colors and len(legacy_colors) >= 2) or not solid else "solid"
-    gradient = normalize_gradient(getattr(site, "login_bg_gradient_json", None))
-    effect = getattr(site, "login_particle_effect", None)
-    logo_adapt = getattr(site, "login_logo_adapt", None)
-    wave_colors = clean_colors(legacy_colors, DEFAULT_WAVE)
+    saved_solid = hex_or_none(getattr(site, "login_bg_color", None))
+    solid = saved_solid or DEFAULT_SOLID
+    mode, gradient = _saved_mode(site, _json_list(getattr(site, "login_bg_colors", None)), saved_solid)
     dynbg_key = getattr(site, "login_bg_dynamic_key", None) or ""
-    dynbg_config = getattr(site, "login_bg_dynbg_config_json", None)
+    image = image_file(site)
     dynbg_colors = None
     if mode == "dynbg" and dynbg_key:
-        from . import dynbg as _dynbg
-
-        cfg = _dynbg.decode_config(dynbg_config)
-        # Resolved once here, so a random palette and the text colour
-        # chosen for it come from the same roll.
-        dynbg_colors = _dynbg.resolve_colors(cfg)
-        blocks = cfg.get("modes") or {}
-        on_light = {
-            m: dynbg_luminance(dynbg_key, blocks.get(m), dynbg_colors.get(m), m) > INK_SPLIT
-            for m in ("light", "dark")
-        }
+        dynbg_colors, on_light = _dynbg_look(site)
     else:
-        lum = {
-            "wave": lambda: mean_luminance(wave_colors),
-            "gradient": lambda: mean_luminance(gradient["colors"]),
-            "solid": lambda: luminance(solid or DEFAULT_SOLID),
-        }.get(mode, lambda: None)()
-        light = lum is not None and lum > INK_SPLIT
+        lum = luminance(solid)
+        if mode == "gradient":
+            lum = mean_luminance(gradient["colors"])
+        elif mode == "image" and image:
+            lum = _image_luminance(os.path.join(current_app.config["UPLOAD_FOLDER"], image))
+        light = mode != "dynbg" and lum is not None and lum > INK_SPLIT
         on_light = {"light": light, "dark": light}
+    logo_adapt = getattr(site, "login_logo_adapt", None)
     return {
         "mode": mode,
-        "wave_colors": wave_colors,
-        "solid": solid or DEFAULT_SOLID,
+        "image": image_url(image),
+        "solid": solid,
         "gradient": gradient,
         "gradient_css": gradient_css(gradient),
         "dynbg_key": dynbg_key,
-        "dynbg_config": dynbg_config,
+        "dynbg_config": getattr(site, "login_bg_dynbg_config_json", None),
         "dynbg_colors": dynbg_colors,
         "ink_class": ink_class(on_light),
-        "effect": effect if effect in EFFECTS else "stars",
-        "speed": clamp_int(getattr(site, "login_particle_speed", None), 10, 300, 85),
-        "size": clamp_int(getattr(site, "login_particle_size", None), 25, 400, 185),
-        "particle_color": hex_or_none(getattr(site, "login_particle_color", None)) or "#ffffff",
-        "particle_opacity": clamp_int(getattr(site, "login_particle_opacity", None), 0, 100, 100),
         "logo_adapt": logo_adapt if logo_adapt in LOGO_ADAPT else "off",
         "transition": transition(site),
     }

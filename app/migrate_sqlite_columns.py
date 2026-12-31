@@ -124,6 +124,7 @@ SITE_SETTING_COLUMNS = (
     ("login_bg_gradient_json", "TEXT"),
     ("login_bg_dynamic_key", "VARCHAR(64)"),
     ("login_bg_dynbg_config_json", "TEXT"),
+    ("login_bg_image_filename", "VARCHAR(500)"),
     ("login_particle_color", "VARCHAR(16)"),
     ("login_particle_opacity", "INTEGER NOT NULL DEFAULT 100"),
     ("login_logo_adapt", "VARCHAR(8) NOT NULL DEFAULT 'off'"),

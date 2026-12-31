@@ -121,9 +121,8 @@ things up.
 ## Appearance
 
 - Light, dark or follow-system for each user.
-- A branded sign-in screen: wave, gradient, solid or dynamic background, with
-  particle effects, and a choice of transitions into the app, five of them
-  in 3D (WebGL, with a fallback).
+- A branded sign-in screen: an image, gradient, solid or dynamic background,
+  and a choice of transitions into the app in 3D (WebGL, with a fallback).
 
 ## Settings
 

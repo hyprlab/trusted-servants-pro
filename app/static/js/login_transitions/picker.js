@@ -59,7 +59,7 @@ class Card {
         await wait(900);
       }
     } catch (e) {
-      if (this.key !== 'spectrum') explain();
+      explain();
       this.still();
     }
   }
@@ -93,7 +93,7 @@ async function playFull(key) {
   let stage = null, over = false;
   const show = async () => {
     await load();
-    stage = await T.stage(el, key).catch(() => { explain(); return T.stage(el, 'spectrum'); });
+    stage = await T.stage(el, key).catch(() => { explain(); return T.stage(el, 'doors'); });
     if (over) stage.destroy();  // closed before it was there
     else await wait(700);
     if (!over) await stage.play();

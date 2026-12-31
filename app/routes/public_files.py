@@ -8,6 +8,7 @@ import os
 from flask import abort, current_app, render_template, request, send_from_directory
 from flask_login import current_user, login_required
 
+from .. import login_bg
 from ..models import BlogPost, CustomForm, MediaItem, Meeting, Post, SiteSetting, Story, db
 from .core import _get_site_setting, bp, public_bp
 
@@ -119,6 +120,15 @@ def site_footer_logo():
     if not s.footer_logo_filename:
         abort(404)
     return send_from_directory(current_app.config["UPLOAD_FOLDER"], s.footer_logo_filename)
+
+
+@public_bp.route("/site-branding/login-image")
+def site_login_image():
+    """The picture behind the sign-in screen (Settings > Login Screen)."""
+    name = login_bg.image_file(_get_site_setting())
+    if not name:
+        abort(404)
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"], name)
 
 
 @public_bp.route("/site-branding/footer-logo.png")

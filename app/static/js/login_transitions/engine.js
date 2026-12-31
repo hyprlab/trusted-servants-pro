@@ -136,7 +136,8 @@ class Player {
     this.programs = Object.assign(T.lens.programs(gl), this.scene.programs(gl));
     this.quality = opts.quality || 1;
     this.maxPixels = opts.maxPixels || MAX_PIXELS;
-    this.seed = opts.seed == null ? Math.random() : opts.seed;
+    this.reseed = () => { this.seed = opts.seed ?? Math.random(); };
+    this.reseed();
     this.raf = 0;
     this.setBackground(opts.background);
     this.frame = gl.createBuffer();
@@ -226,9 +227,10 @@ class Player {
     T.lens.draw(this);
   }
 
-  /** Play from the start. */
+  /** Play from the start, each time another one. */
   play({ onEnd } = {}) {
     this.stop();
+    this.reseed();
     let start = 0, last = 0, slow = 0;
     const step = now => {
       start = start || now;

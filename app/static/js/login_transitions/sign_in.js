@@ -31,17 +31,12 @@ function surfaceStashedFlash() {
 }
 
 // Prepared while the password is typed. Where the chosen one can't run or
-// isn't ready in time, Spectrum plays instead.
+// isn't ready in time, the doors open all the same.
 const ready = form && plays ? T.stage(split, chosen).catch(() => null) : null;
 
 async function enter(url) {
-  let stage = await Promise.race([ready, new Promise(done => setTimeout(done, 600, null))]);
-  if (!stage) {
-    // A canvas that has been used for WebGL draws nothing else.
-    const canvas = split.querySelector('.login-warp-canvas');
-    canvas.replaceWith(canvas.cloneNode(false));
-    stage = await T.stage(split, 'spectrum');
-  }
+  const stage = await Promise.race([ready, new Promise(done => setTimeout(done, 600, null))])
+    || await T.stage(split, 'doors');
   await stage.play();
   markEntrance();
   window.location.assign(url);

@@ -12,6 +12,12 @@ widget.
 New features:
 
 - Reset password: generate and assign a password for someone who can't open a link
+- Login Screen: use an image as the background, uploaded or from the File Browser
+
+Changes:
+
+- Login Screen: Spectrum transition redone in 3D, a different one each time
+- Login Screen: Wave, Particles and the Lattice and Veil transitions are gone
 
 ## 6.13.0 — 2026-12-30 (latest)
 

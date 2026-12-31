@@ -544,7 +544,7 @@ def _search_sections(tokens, per_section):
         (
             "login-screen",
             "Login Screen",
-            "login screen sign in background gradient particles fellowship logo",
+            "login screen sign in background image photo gradient transition fellowship logo",
             False,
         ),
         ("sidebar", "Sidebar", "sidebar layout order navigation modules", False),
