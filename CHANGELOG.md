@@ -14,7 +14,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Changed
 
-- The Spectrum login transition is a WebGL scene (`scene_spectrum.js`): a flight through cut glass that bends a spectrum and its emission lines. The cut, bands, colors and turns are random, and a scene gets a new seed each time it plays. Where WebGL can't run, the doors open on plain moving colors.
+- The Spectrum login transition is a WebGL scene (`scene_spectrum.js`): the same soft bands of color, now along straight lines, arcs, rings or saddles, with random bends, turns, widths and colors. A scene gets a new seed each time it plays. Where WebGL can't run, the doors open on plain moving colors.
 - Login screens saved with Wave show a gradient in the same colors.
 - `login_appearance.js` is split: text contrast is in `login_ink.js`, the picture in `login_image.js`.
 

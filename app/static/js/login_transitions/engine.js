@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Draws the 3D sign-in transitions, with WebGL 2. A scene (scene_*.js) adds
 // itself to TSPTransitions.scenes and draws one moment of its flight into a
-// linear HDR picture; lens.js turns that into what is seen. A frame depends
+// linear HDR picture; lens.js turns that into what is seen, and opens the way
+// out unless the scene says it `fades` into the next page by itself. A frame depends
 // only on its moment, 0 to 1, so the same code plays the transition, loops
 // it in Settings and draws a still.
 //
@@ -219,7 +220,7 @@ class Player {
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.frame);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, new Float32Array([
       W, H, W / H, p,
-      p * T.CLOCK, f.travel, f.speed, f.open,
+      p * T.CLOCK, f.travel, f.speed, this.scene.fades ? 0 : f.open,
       ...this.ground, this.seed,
       f.appear, this.light, 0, 0,
     ]));
