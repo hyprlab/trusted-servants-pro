@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.13.0] — 2026-12-30
+
 ### Added
 
 - An account's password comes from a single-use link (`auth/password_links.py`): the page it opens shows a generated password once, and the account gets it when it has been typed back. New accounts have no password until then, and are labeled "No password" in Users.

@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.13.0 — 2026-12-30 (latest)
+
 New features:
 
 - passwords are no longer emailed: people get a link that makes a strong one for them
@@ -31,7 +33,7 @@ Fixes:
 - no reset emails with the email relay
 - Recovery contacts form that did not open for editing
 
-## 6.12.1 — 2026-12-30 (latest)
+## 6.12.1 — 2026-12-30
 
 Changes:
 
