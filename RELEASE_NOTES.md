@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.20.0 — 2026-12-31 (latest)
+
 New features:
 
 - Reset two-factor in Your Access, to move to a new phone or authenticator
@@ -22,7 +24,7 @@ Changes:
 - First-run setup asks who helps with TS Pro
 - Contact page without its own subheading no longer mentions a public information committee
 
-## 6.19.1 — 2026-12-31 (latest)
+## 6.19.1 — 2026-12-31
 
 Fixes:
 

@@ -2,7 +2,7 @@
 import hashlib
 from pathlib import Path
 
-__version__ = "6.19.1"
+__version__ = "6.20.0"
 
 # An edition is a branch that ships TS Pro with a module main doesn't have.
 # This file holds its version, X.Y.Z-name.N, where X.Y.Z is the TS Pro release

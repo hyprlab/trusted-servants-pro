@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.20.0] — 2026-12-31
+
 ### Added
 
 - **Reset two-factor** in Settings > Your Access, for every role: after the password, `mfa_begin` holds a replacement secret under its own session key (`setup_secret.REPLACEMENT`), and the old authenticator and recovery codes work until `mfa_enable` has confirmed the new one. Admins had no way to change theirs.
