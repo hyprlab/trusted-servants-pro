@@ -146,7 +146,7 @@ Nothing is sent until outgoing email is set up under **Settings → Domain / Ema
 Announcements, events, stories, blog posts, meeting descriptions, readings, Zoom Tech Training, Email List updates, the Alert Bar and the Run Book's procedures have the same editor. The text looks finished while you write it.
 
 - **Formatting:** use the toolbar, or type Markdown: `## ` starts a heading, `1. ` a numbered list and `- ` a bulleted one, and `**bold**` is bold. The signs show only where the caret is.
-- **Lists:** Tab moves an item in and Shift+Tab out.
+- **Lists:** Tab moves an item in and Shift+Tab out. A numbered list renumbers itself when you add, remove or move an item.
 - **Tables:** click a cell to change it. The buttons to add and delete rows and columns are under the table.
 - **Links:** a click opens a link in a new tab, so go into its text with the arrow keys to change it.
 - **Find and replace:** Ctrl+F, or Cmd+F on a Mac.
