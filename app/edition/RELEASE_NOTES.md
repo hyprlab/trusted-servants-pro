@@ -5,6 +5,8 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.13.0-marathon.1 — 2026-12-30 (latest)
+
 New features:
 
 - strong generated passwords for groups, shown once behind a link and never emailed
@@ -21,7 +23,7 @@ Fixes:
 
 - password links that kept working after a group changed its email address
 
-## 6.12.1-marathon.1 — 2026-12-30 (latest)
+## 6.12.1-marathon.1 — 2026-12-30
 
 Changes:
 

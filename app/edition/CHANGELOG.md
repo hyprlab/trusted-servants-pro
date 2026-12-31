@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.13.0-marathon.1] — 2026-12-30
+
 ### Added
 
 - The page of a group's password link shows a generated password (`auth.policy.generate_password`), which the group types back to finish. Until then the old one works. Its hash waits in `marathon_account.reset_password_hash`.
