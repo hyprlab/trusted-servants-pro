@@ -32,7 +32,11 @@ csrf = CSRFProtect()
 
 
 def load_user(user_id):
-    u = db.session.get(User, int(user_id))
+    uid = str(user_id).split("-", 1)[0]
+    u = db.session.get(User, int(uid)) if uid.isdigit() else None
+    # From before the password changed (User.get_id).
+    if u is not None and u.get_id() != str(user_id):
+        return None
     # Disabled accounts get evicted on the next request — returning
     # None here makes ``current_user`` anonymous so any
     # ``@login_required`` route bounces them to /login. Without this

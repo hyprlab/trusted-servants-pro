@@ -385,7 +385,7 @@ def _boot(kind: str, doc_id: int, document: dict) -> dict:
         "kindPlurals": {k: many for k, (_one, many) in KIND_LABELS.items()},
         "site": {"name": "", "url": request.host_url.rstrip("/"), "blog": "", "homepage_id": None},
         "user": {
-            "name": getattr(current_user, "display_name", "") or current_user.username,
+            "name": current_user.display_name,
             "admin": True,
             "theme": "system",
         },

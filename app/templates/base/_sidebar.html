@@ -82,7 +82,7 @@
       {# The account, as a card: who is signed in, then light or dark,
          Settings and Sign out. Settings > Appearance also
          offers Follow system; Need help? is in the Settings list. #}
-      {% set _who = current_user.name or current_user.username %}
+      {% set _who = current_user.display_name %}
       <div class="user-card">
         <div class="user-card-who" title="{{ _who }}{% if current_user.email %} ({{ current_user.email }}){% endif %}">
           <span class="avatar">{{ _who[:1].upper() }}</span>

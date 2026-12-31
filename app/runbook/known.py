@@ -17,7 +17,7 @@ class Known:
     email: str = ""
     phone: str = ""
     intergroup: bool = False
-    username: str = ""  # of their TS Pro account, if they have one
+    user: str = ""  # the name on their TS Pro account, if they have one
     user_id: int = 0
 
     def is_ticked(self, form):
@@ -47,14 +47,14 @@ def everyone():
             same.role = f"{same.role}, {officer.role}"
             same.phone = same.phone or officer.phone
     users = User.query.filter_by(disabled=False)
-    for user in sorted(users, key=lambda u: (u.name or u.username).lower()):
-        name, email = user.name or user.username, user.email.lower()
+    for user in sorted(users, key=lambda u: (u.display_name).lower()):
+        name, email = user.display_name, user.email.lower()
         same = [k for k in known.values() if k.email.lower() == email]
         if not same:
             same = [Known("user", user.id, name, email=user.email)]
             known[email, name.lower()] = same[0]
         for person in same:
-            person.username, person.user_id = user.username, user.id
+            person.user, person.user_id = user.display_name, user.id
             person.intergroup |= user.role == "intergroup_member"
             person.phone = person.phone or user.phone or ""
     return list(known.values())

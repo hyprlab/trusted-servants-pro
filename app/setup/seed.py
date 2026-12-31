@@ -108,27 +108,23 @@ def _seed_website(app):
     s.website.after_start()
 
 
+def _admin_email():
+    """What the first admin signs in with. An installation from when accounts
+    had usernames may have its address in TSP_ADMIN_USERNAME alone."""
+    from ..auth import is_email_address
+
+    placeholder = "admin@example.com"  # the compose files pass it when nothing is set
+    email = os.environ.get("TSP_ADMIN_EMAIL", "").strip() or placeholder
+    old = os.environ.get("TSP_ADMIN_USERNAME", "").strip()
+    return old if email == placeholder and is_email_address(old) else email
+
+
 def _seed_admin(app):
     from werkzeug.security import generate_password_hash
 
     if User.query.count() == 0:
         password = os.environ.get("TSP_ADMIN_PASSWORD", "").strip()
-        email = os.environ.get("TSP_ADMIN_EMAIL", "admin@example.com").strip()
-        # Usernames are email addresses. TSP_ADMIN_USERNAME is used when it
-        # is one; otherwise (unset, or an old plain "admin") the seeded
-        # admin signs in with TSP_ADMIN_EMAIL.
-        from ..auth import is_email_username
-
-        username = os.environ.get("TSP_ADMIN_USERNAME", "").strip()
-        if not is_email_username(username):
-            if username:
-                app.logger.warning(
-                    "TSP_ADMIN_USERNAME %r is not an email address; seeding "
-                    "the admin with the username %s (TSP_ADMIN_EMAIL).",
-                    username,
-                    email,
-                )
-            username = email
+        email = _admin_email()
         # Production: refuse to seed admin/admin. The installer always
         # generates a random TSP_ADMIN_PASSWORD into the .env file, but
         # someone bringing the image up manually (docker run / a
@@ -144,7 +140,7 @@ def _seed_admin(app):
                     "TSP_ADMIN_PASSWORD not set — seeding %s/admin "
                     "because TSP_DEBUG=1. Do NOT run with this in "
                     "production.",
-                    username,
+                    email,
                 )
             else:
                 raise RuntimeError(
@@ -154,14 +150,14 @@ def _seed_admin(app):
                     "manual docker-run setups need to provide it). "
                     "TSP_DEBUG=1 falls back to admin/admin for local dev."
                 )
-        u = User(username=username, email=email, password_hash=generate_password_hash(password), role="admin")
+        u = User(username=email, email=email, password_hash=generate_password_hash(password), role="admin")
         # Admin accounts require 2FA — the first login walks through the
         # enrolment wizard. Debug/dev seeds skip the requirement so local
         # bring-up (and the demo container) stays frictionless.
         u.mfa_required = not is_debug
         db.session.add(u)
         db.session.commit()
-        app.logger.info(f"Seeded admin user: {username}")
+        app.logger.info(f"Seeded admin user: {email}")
 
 
 def _seed_custom_layouts(app):

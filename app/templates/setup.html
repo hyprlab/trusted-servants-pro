@@ -65,7 +65,7 @@
       </label>
       <ul class="setup-pw-rules muted small">
         <li id="rule-length">At least 12 characters</li>
-        <li id="rule-categories">Include 3 of: lowercase, uppercase, number, symbol</li>
+        <li id="rule-categories">A lowercase and an uppercase letter, a number and a symbol</li>
         <li id="rule-match">Both fields match</li>
       </ul>
       {% endif %}
@@ -246,7 +246,7 @@
       fill.setAttribute('data-level', String(r.score));
       label.textContent = levels[r.score] || '—';
       rules.length.classList.toggle('ok', v.length >= 12);
-      rules.categories.classList.toggle('ok', r.cats >= 3);
+      rules.categories.classList.toggle('ok', r.cats === 4);
       rules.match.classList.toggle('ok', v.length >= 12 && v === pw2.value);
     }
     pw.addEventListener('input', update);

@@ -36,7 +36,7 @@ def email_alerts():
         group_token=alerts.group_token,
         admins=alerts.addresses(alerts.ADMINS),
         starters=[name for name in STARTERS if name.lower() not in names],
-        people=User.query.filter_by(disabled=False).order_by(User.name, User.username).all(),
+        people=User.query.filter_by(disabled=False).order_by(db.func.lower(User.display_name)).all(),
     )
 
 

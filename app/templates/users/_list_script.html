@@ -1,7 +1,7 @@
 {#- Users: the list's live filter, sorting and checkbox multi-delete. -#}
 {# Users list: live filter, sorting, and checkbox multi-delete. All
    client-side over the rows already in the DOM (each row carries
-   data-username / data-name / data-email / data-phone / data-role). #}
+   data-who / data-name / data-old-username / data-email / data-phone / data-role). #}
 <script>
 (function () {
   const table = document.querySelector('[data-users-table]');
@@ -13,13 +13,13 @@
   const bulkClear = document.querySelector('[data-users-bulk-clear]');
   const selectAll = document.querySelector('[data-users-selectall]');
   const countEl = document.querySelector('[data-users-count]');
-  const SORT_KEYS = ['username', 'name', 'email', 'phone', 'role'];
+  const FILTERED = ['name', 'oldUsername', 'email', 'phone', 'role'];
 
   const rows = () => Array.from(tbody.querySelectorAll('[data-user-row]'));
   const rowChecks = () => Array.from(tbody.querySelectorAll('[data-users-row-check]'));
 
   function haystack(tr) {
-    return SORT_KEYS.map(k => (tr.dataset[k] || '')).join(' ').toLowerCase();
+    return FILTERED.map(k => (tr.dataset[k] || '')).join(' ').toLowerCase();
   }
 
   // ── Filter ──
@@ -45,8 +45,8 @@
   const sortSel = document.querySelector('[data-users-sort]');
   function applySort(key) {
     const sorted = key ? rows().sort((a, b) => {
-      const av = (a.dataset[key] || (key === 'name' ? a.dataset.username : '') || '').toLowerCase();
-      const bv = (b.dataset[key] || (key === 'name' ? b.dataset.username : '') || '').toLowerCase();
+      const av = (a.dataset[key] || (key === 'name' ? a.dataset.who : '') || '').toLowerCase();
+      const bv = (b.dataset[key] || (key === 'name' ? b.dataset.who : '') || '').toLowerCase();
       return av === bv ? 0 : (av < bv ? -1 : 1);
     }) : original;
     sorted.forEach(tr => tbody.appendChild(tr));   // reorder in place

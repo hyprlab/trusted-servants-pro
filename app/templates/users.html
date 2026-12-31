@@ -11,12 +11,30 @@
 {% set _prefill_name = request.args.get('prefill_name', '') %}
 {% set _prefill_phone = request.args.get('prefill_phone', '') %}
 {% set _prefill_rid = request.args.get('prefill_rid', '') %}
-{% set _prefill_username = request.args.get('prefill_username', '') or _prefill %}
 {% set _prefill_email = request.args.get('prefill_email', '') or _prefill %}
 {% set _prefill_role = request.args.get('prefill_role', '') %}
 {% set _open_new = _prefill or _prefill_name or _prefill_phone or request.args.get('new') %}
 
-{# The role as a card per role saying what it can reach, in Edit user. #}
+{# Who it is, in Add user and Edit user (whose script finds the fields by
+   their ids). #}
+{% macro profile_card(email='', name='', phone='', ids='user-new') %}
+<section class="card data-card dlg-section">
+  <div class="dlg-section-intro">
+    <div class="data-card-head">{{ icon('user') }}<span>Profile</span></div>
+    <p>Who this is and how to reach them. They sign in with their email.</p>
+  </div>
+  <div class="dlg-section-fields">
+    <div class="form dlg-fields-2">
+      <label>Email<input name="email" id="{{ ids }}-email" type="email" value="{{ email }}" required maxlength="255" autocomplete="off"></label>
+      <label>Name<input name="name" id="{{ ids }}-name" value="{{ name }}" maxlength="120" placeholder="(optional)"></label>
+      <label>Phone<input name="phone" id="{{ ids }}-phone" type="tel" value="{{ phone }}" placeholder="(optional)"></label>
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{# The role as a card per role saying what it can reach, in Add user and
+   Edit user. Module access is also set per module in Settings, Modules. #}
 {% macro role_choices(selected=None) %}
 {% set _blurbs = {
   'admin': 'Every screen: the marathons, the groups, the website and the settings.',
@@ -64,13 +82,12 @@
       <input type="checkbox" data-users-selectall aria-label="Select all shown">
     </label>
     <input type="search" class="users-filter" data-users-filter autocomplete="off"
-           placeholder="Filter by name, username, email, phone or role"
+           placeholder="Filter by name, email, phone or role"
            aria-label="Filter users">
     <label class="users-sort">
       <select data-users-sort aria-label="Sort users">
         <option value="">Sort: as listed</option>
         <option value="name">Sort: name</option>
-        <option value="username">Sort: username</option>
         <option value="email">Sort: email</option>
         <option value="role">Sort: role</option>
       </select>
@@ -82,7 +99,7 @@
     </div>
   </div>
 
-  {# One row per user: who they are (name, username, badges, email and
+  {# One row per user: who they are (name, badges, email and
      phone), their role (changed in place, saved with the save bar) and
      a menu of actions. Security switches (self-reset, two-factor,
      disabled) are in the Edit dialog; the row shows their state as
@@ -91,11 +108,12 @@
   <ul class="ulist" data-users-table data-users-tbody>
     {% for u in users %}
     {% set _lock_seconds = lockouts.get(u.id, 0) %}
-    {% set _who = (u.name or u.username) %}
+    {% set _who = u.display_name %}
     <li class="ulist-row{% if _lock_seconds %} user-locked-row{% endif %}{% if u.disabled %} user-disabled-row{% endif %}"
         data-user-row="{{ u.id }}"
-        data-username="{{ u.username }}"
+        data-who="{{ _who }}"
         data-name="{{ u.name or '' }}"
+        data-old-username="{{ u.old_username }}"
         data-email="{{ u.email or '' }}"
         data-phone="{{ u.phone or '' }}"
         data-role="{{ u.role }}"
@@ -105,18 +123,17 @@
         data-mfa-enabled="{{ '1' if u.mfa_enabled else '0' }}">
       <span class="ulist-check">
         {% if u.id != current_user.id %}
-        <label class="users-check-wrap"><input type="checkbox" name="ids" value="{{ u.id }}" form="users-bulk-form" data-users-row-check aria-label="Select {{ u.username }}"></label>
+        <label class="users-check-wrap"><input type="checkbox" name="ids" value="{{ u.id }}" form="users-bulk-form" data-users-row-check aria-label="Select {{ _who }}"></label>
         {% endif %}
       </span>
       <span class="ulist-avatar" aria-hidden="true">{{ _who[:1]|upper }}</span>
       <div class="ulist-main">
         <div class="ulist-name">
           <b class="users-cell-text" title="{{ _who }}">{{ _who }}</b>
-          {#- The handle, unless it is the email shown on the line below. -#}
-          {% if u.name and u.username|lower != (u.email or '')|lower %}<span class="ulist-handle">@{{ u.username }}</span>{% endif %}
           {% if u.id == current_user.id %}<span class="badge badge-muted">You</span>{% endif %}
           {% if _lock_seconds %}<span class="badge badge-warning user-locked-badge" title="Auto-unlocks in about {{ (_lock_seconds // 60) + 1 }} min">Locked</span>{% endif %}
           {% if u.disabled %}<span class="badge badge-muted user-disabled-badge" title="Sign-ins for this account are blocked">Disabled</span>{% endif %}
+          {% if not u.has_password %}<span class="badge badge-warning" title="They get one from the link you send them">No password</span>{% endif %}
           {% if u.mfa_enabled %}<span class="badge badge-success" title="Two-factor authentication is set up">2FA</span>
           {% elif u.mfa_required %}<span class="badge badge-warning" title="Two-factor is required; they set it up at their next sign-in">2FA pending</span>{% endif %}
         </div>
@@ -135,32 +152,30 @@
             data-savebar-row data-row-role-form>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
-        <select name="role" aria-label="Role for {{ u.username }}">
+        <select name="role" aria-label="Role for {{ _who }}">
           {% for r in roles %}<option value="{{ r }}" {% if u.role==r %}selected{% endif %}>{{ role_labels[r] if role_labels and r in role_labels else r }}</option>{% endfor %}
         </select>
       </form>
       <div class="ulist-actions">
         {% call row_menu() %}
           <button type="button" class="row-menu-item js-user-edit-open"
-                  data-uid="{{ u.id }}" title="Edit {{ u.username }}'s details, role and security">
+                  data-uid="{{ u.id }}" title="Edit {{ _who }}'s details, role and security">
             {{ icon('pencil') }}<span>Edit</span></button>
-          {% if u.email %}
           <button type="button" class="row-menu-item js-pwreset-open"
-                  data-uid="{{ u.id }}" data-username="{{ u.username }}" data-email="{{ u.email }}"
-                  title="Reset {{ u.username }}'s password and email them a fresh welcome message">
-            {{ icon('key') }}<span>Reset password</span></button>
-          {% endif %}
+                  data-uid="{{ u.id }}" data-name="{{ _who }}" data-email="{{ u.email or '' }}"{% if not u.has_password %} data-no-password{% endif %}
+                  title="Send {{ _who }} a link for a new password">
+            {{ icon('key') }}<span>{{ 'Reset password' if u.has_password else 'Send password link' }}</span></button>
           {% if _lock_seconds %}
           <form method="post" action="{{ url_for('auth.users_unlock', uid=u.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
-            <button class="row-menu-item" title="Clear the sign-in lockout for {{ u.username }}">
+            <button class="row-menu-item" title="Clear the sign-in lockout for {{ _who }}">
               {{ icon('unlock') }}<span>Unlock</span></button>
           </form>
           {% endif %}
           {% if u.id != current_user.id %}
           <div class="row-menu-sep" role="separator"></div>
-          <form method="post" action="{{ url_for('auth.users_delete', uid=u.id) }}" onsubmit="return confirm('Delete user {{ u.username }}?');">
+          <form method="post" action="{{ url_for('auth.users_delete', uid=u.id) }}" onsubmit="return confirm('Delete user {{ _who }}?');">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
             <button class="row-menu-item row-menu-item-danger" title="Delete user">
@@ -216,6 +231,15 @@
 </script>
 {% endif %}
 
-{% include "users/_pwgen_script.html" %}
+{# Just created without an email: the pane that makes the link opens. #}
+{% set _link_for = request.args.get('link_for', '')|int %}
+{% if _link_for %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.querySelector('.js-pwreset-open[data-uid="{{ _link_for }}"]');
+    if (btn) btn.click();
+  });
+</script>
+{% endif %}
 
 {% endblock %}

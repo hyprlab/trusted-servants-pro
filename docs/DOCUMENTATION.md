@@ -27,9 +27,8 @@ Other environment variables (all with sensible defaults):
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `TSP_SECRET_KEY` | _none_ | Flask session signing key. Required: the app refuses to start without it unless `TSP_DEBUG=1`. |
-| `TSP_ADMIN_USERNAME` | `TSP_ADMIN_EMAIL` | Seeded on first boot only. Usernames are email addresses; one that isn't is replaced by `TSP_ADMIN_EMAIL`. |
 | `TSP_ADMIN_PASSWORD` | _none_ | Seeded on first boot only, and required then: on an empty database the app refuses to start without it unless `TSP_DEBUG=1`. The seeded admin sets up two-factor authentication at first sign-in. |
-| `TSP_ADMIN_EMAIL` | `admin@example.com` | Seeded on first boot only. |
+| `TSP_ADMIN_EMAIL` | `admin@example.com` | What the first admin signs in with. Seeded on first boot only. |
 | `TSP_DATA_DIR` | `/data` | Inside-container data directory. Mounted to `./data` on the host by default. |
 | `TSP_UPLOAD_DIR` | `$TSP_DATA_DIR/uploads` | Location of uploaded files. |
 | `TSP_FERNET_KEY` | _auto-generated_ | If set, used directly; otherwise a key is generated and stored in `data/zoom.key`. |
@@ -73,6 +72,46 @@ A 3.x version cannot read the re-encrypted credentials. To go back to 3.x, stop 
 
 To move off-site backups to post-quantum keys, see **Post-quantum encryption** above: update TS Pro Backup to 2.0, rotate each site's keypair there, then press **Test connection** on the target here.
 
+## Signing in
+
+People sign in with their email address. There are no usernames: TS Pro shows
+people by their name, or by their email when they have none. Someone who had a
+username but no name got the username as their name.
+
+Accounts from before 6.13.0 may still have a username. It keeps working on the
+sign-in page and under **Forgot password?**, next to the email. An admin can end
+that in **Settings → Users → Edit** with **Old username still works**; it can't
+be turned on again.
+
+## Passwords
+
+Nobody chooses a password for TS Pro, and none is ever emailed. People get a
+link, and the page it opens makes a strong password for them: 16 random letters
+and digits in four groups, such as `k7mQ-Tf3w-9hXe-Rv2n`. They save it, type it
+back once, and are signed in. Admins never see it.
+
+| Link | Works for |
+| --- | --- |
+| **Forgot password?** on the sign-in page | 1 hour |
+| **Reset password** on a user, sent by an admin | 24 hours |
+| A new account's first password | 7 days |
+
+- Each link works once. Until the new password has been typed back, the link
+  and the old password keep working, so closing the page too early loses
+  nothing.
+- A new password signs the account out on every other device. Accounts with
+  two-factor sign-in still need their code.
+- To send one, open **Settings → Users** and choose **Reset password** in the
+  user's menu, then **Email the link**. **Get a link** shows it instead, to pass
+  on yourself: for someone without email, or when TS Pro can't send any. Whoever
+  opens it gets the password, so send it only to them.
+- **Stop the old password now** is for an account someone else may be using: it
+  signs the account out at once, and only the link gets it back.
+- Watchtower lists the links of the last 30 days under **Access requests**.
+
+The exception is the first admin, whose password comes from the installation and
+is replaced in the setup wizard.
+
 ## Agent access (MCP)
 
 TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Fellowship website → Agent access**, which also makes and revokes tokens and lists every change agents made.
@@ -102,7 +141,7 @@ Nothing is sent until outgoing email is set up under **Settings → Domain / Ema
 The run book is where the admins write down what keeps things running. Only admins see it, and it is off until you turn on **Run Book** under **Settings → Modules**.
 
 - **Procedures** are steps to follow, written like any other text in TS Pro, with pictures. Four outlines get you started: the website is down, restoring a backup, a Zoom meeting that won't start and a new admin. A procedure can remind admins to check that it is still right.
-- **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, where its two-factor codes go, where to get help and who can sign in. Click one to open its page, where you also add its people and renewals. **Link existing user** lists the people already in the run book, the Intergroup members, the Public Information Chair and the TS Pro users, and **Someone new** is for anyone else. **Remove** beside a name takes that person off the account; they stay in the run book. When its password is changed, choose **Mark password changed** there: anyone who has left is taken off, and everyone else shows as needing the new password until you choose **Mark as given**. If you have the same email address in the run book as in TS Pro, you are left out.
+- **Accounts** are the accounts the group depends on: what each is for, where its password is kept, when it was last changed, where its two-factor codes go, where to get help and who can sign in. Click one to open its page, where you also add its people and renewals. **Link existing user** lists the people already in the run book first, then the Intergroup members, the Public Information Chair and the TS Pro users, and **Someone new** is for anyone else. **Remove** beside a name takes that person off the account; they stay in the run book. When its password is changed, choose **Mark password changed** there: anyone who has left is taken off, and everyone else shows as needing the new password until you choose **Mark as given**. If you have the same email address in the run book as in TS Pro, you are left out.
 - **Renewals** are dates that can't be missed, such as the domain name, hosting, insurance or the phone line. Each one belongs to an account, and is added and edited on that account's page. This list has those of every account, the next one first. Deleting an account deletes its renewals. **Settings → Email Alerts** says who is emailed, ahead of the date and again on the day. Until email is set up, reminders only show in Needs attention and in notifications.
 - **People** are the ones who can sign in to those accounts. Add someone with **Add a person**, before they go with any account, or on an account's page. **Link existing user** there lists the Intergroup members, the Public Information Chair and the TS Pro users who aren't in the run book yet, and fills in what TS Pro knows about them. Someone with the same email address in the run book as in TS Pro is linked to that user, and has **TS Pro user** beside their name. The menu has a search field and says who is an **Intergroup Member**. They are in the run book once, for every account they can sign in to, and needn't have a TS Pro account.
 - **Needs attention** has the renewals that are near, the procedures to check again, the passwords known to someone who has left, and their TS Pro account while they can still sign in. **Keep it** is for someone who goes on using TS Pro.
@@ -282,7 +321,7 @@ Serves on http://localhost:8000 with `debug=True`.
 To run the container from a clone instead, `docker compose up -d --build`
 serves on http://localhost:8090. Set `TSP_DEBUG=1` in `.env` for local
 development: that serves over plain HTTP (no Secure cookie flag) and falls
-back to seeding an admin with the username `admin@example.com` (or your
+back to seeding an admin with the email `admin@example.com` (or your
 `TSP_ADMIN_EMAIL`) and the password `admin`. Never run production with
 `TSP_DEBUG=1`.
 

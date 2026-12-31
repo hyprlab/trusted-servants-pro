@@ -206,7 +206,7 @@ def contact_message_reply(cid):
     reply = ContactReply(
         submission_id=sub.id,
         user_id=current_user.id,
-        sender_name=current_user.name or current_user.username,
+        sender_name=current_user.display_name,
         subject=subject,
         body=body,
     )

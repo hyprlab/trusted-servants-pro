@@ -190,7 +190,7 @@
         <td class="fb-col"><span class="ftype ftype-{{ t }} ftype-sm">{{ t|upper }}</span></td>
         <td class="fb-col fb-num muted">{{ media_size(m.size_bytes) }}</td>
         <td class="fb-col muted">{{ _when(m) }}</td>
-        <td class="fb-col fb-col-wide muted">{{ m.uploader.username if m.uploader else '—' }}</td>
+        <td class="fb-col fb-col-wide muted">{{ m.uploader.display_name if m.uploader else '—' }}</td>
         <td class="row-actions">
           {% if picker %}{{ _picker_actions(m, _pub) }}{% else %}{{ media_actions(m, _pub, compact=True, uses=uses.get(m.stored_filename, ())) }}{% endif %}
         </td>

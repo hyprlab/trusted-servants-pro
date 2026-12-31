@@ -146,15 +146,15 @@ def _files(tokens, limit):
 def _users(tokens, limit):
     if not current_user.is_admin():
         return None
-    found = User.query.filter(_having(tokens, User.username, User.email))
+    found = User.query.filter(_having(tokens, User.name, User.email, User.username))
     items = [
         {
-            "label": user.username,
+            "label": user.display_name,
             "snippet": f"{user.email or ''} · {user.role.replace('_', ' ')}",
             "url": url_for("main.watchtower_access", user_id=user.id),
             "_ts": _touched(user),
         }
-        for user in found.order_by(User.username).limit(limit)
+        for user in found.order_by(func.lower(User.display_name)).limit(limit)
     ]
     return _section("user", "Users", "user", items)
 

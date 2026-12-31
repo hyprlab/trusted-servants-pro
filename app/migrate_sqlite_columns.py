@@ -419,6 +419,15 @@ USER_COLUMNS = (
     ("theme_pref", "VARCHAR(8)"),
     # Signature for replies to contact messages.
     ("reply_signature", "TEXT"),
+    # When the password last changed: ends the sessions from before it.
+    ("password_set_at", "DATETIME"),
+)
+
+PASSWORD_LINK_COLUMNS = (
+    ("kind", "VARCHAR(16) NOT NULL DEFAULT 'forgot'"),
+    ("issued_by_id", "INTEGER"),
+    ("cancelled_at", "DATETIME"),
+    ("pending_hash", "VARCHAR(255)"),
 )
 
 SITE_SETTING_LATER_COLUMNS = (

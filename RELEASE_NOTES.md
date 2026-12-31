@@ -9,7 +9,31 @@ widget.
 
 ## Unreleased
 
-## 6.12.1 — 2026-12-30 (latest)
+## 6.13.0 — 2026-12-30 (latest)
+
+New features:
+
+- passwords are no longer emailed: people get a link that makes a strong one for them
+- Reset password: get a link to pass on yourself, or stop the old password at once
+- Watchtower: list of the password links sent
+
+Changes:
+
+- sign in with your email: no more usernames, but old ones still work
+- password emails greet people by name
+- new accounts get their first password from a link
+- a new password signs the account out on every other device
+- email of a new account: no list of what the role can do
+- Run Book: people already in it come first under Link existing user
+- the screen fades and slides in after every sign-in, also without a login transition
+
+Fixes:
+
+- reset link that skipped two-factor sign-in
+- no reset emails with the email relay
+- Recovery contacts form that did not open for editing
+
+## 6.12.1 — 2026-12-30
 
 Changes:
 

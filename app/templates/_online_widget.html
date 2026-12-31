@@ -104,10 +104,9 @@
       // "no activity in Xm" — same data-iso so the second-tick
       // updater keeps the value fresh between polls.
       const seenLabel = u.is_idle ? fmtIdle(u.last_seen_at) : fmtAgo(u.last_seen_at);
-      // Name first, email under it. Accounts without a name fall back
-      // to the username; the email line is skipped when it would
-      // repeat the line above.
-      const who = u.name || u.username || '?';
+      // Name first, email under it, unless the account has no name and
+      // the email is the line above.
+      const who = u.name || '?';
       const email = (u.email && u.email.toLowerCase() !== who.toLowerCase()) ? u.email : '';
       return '<div class="' + classes.join(' ') + '" data-uid="' + u.id + '" data-idle="' + (u.is_idle ? '1' : '0') + '">'
         + '<div class="online-avatar">' + escapeHtml(who.slice(0,1).toUpperCase()) + '</div>'

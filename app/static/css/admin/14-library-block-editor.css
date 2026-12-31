@@ -446,20 +446,6 @@
 .pic-title-field { max-width: 480px; }
 .pic-title-field small { font-weight: 400; }
 @media (max-width: 720px) { .pic-form-row { grid-template-columns: 1fr; } }
-/* Create-user password generator. The field and its Show / Copy
-   buttons share a row; Generate and the length picker sit under it,
-   then the shared strength meter + policy checklist (.pwreset-*). */
-.form label.pwgen-label { display: block; }
-.pwgen-row { display: flex; gap: var(--gap-sm); align-items: stretch; }
-.pwgen-row input { flex: 1 1 auto; min-width: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .5px; }
-.pwgen-row .btn { flex: 0 0 auto; }
-.pwgen-controls { display: flex; flex-wrap: wrap; gap: var(--gap-sm) var(--gap-lg); align-items: center; }
-.pwgen-controls .btn { display: inline-flex; align-items: center; gap: var(--gap-xs); }
-.form label.pwgen-length { flex-direction: row; align-items: center; gap: var(--gap-sm);
-  font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
-.form label.pwgen-length select { width: auto; }
-
 @media (max-width: 700px) {
   .day-row { grid-template-columns: 1fr 1fr; }
 }

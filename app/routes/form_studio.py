@@ -194,6 +194,7 @@ _BUILTIN_FORM_STUDIO = {
         default_slug="contactlist",
         enabled_field="recovery_contacts_enabled",
         to_field="recovery_contacts_to",
+        alert="recovery",  # its key in alerts.py
         submit_field="recovery_contacts_submit_label",
         submit_default="Add me to the list",
         success_field="recovery_contacts_success_message",
@@ -330,7 +331,7 @@ def _form_studio_ctx(key, cf=None):
         count=row.get("count", 0),
         count_label=row.get("count_label", "new"),
     )
-    fs["alert"] = alerts.preview(alerts.find(s, key), s)
+    fs["alert"] = alerts.preview(alerts.find(s, meta.get("alert", key)), s)
     labels = {
         "submission": "Open Announcements & Events",
         "story": "Open Stories",

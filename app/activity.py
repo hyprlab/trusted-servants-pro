@@ -168,6 +168,7 @@ ACTION_LABELS = {
     "logout": ("Signed out", "log-out"),
     "password.reset.self": ("Reset their own password", "key"),
     "password.reset.admin": ("Admin reset password", "key"),
+    "password.link": ("Sent a password link", "key"),
     "password.forgot": ("Requested password reset", "mail"),
     "access_request.existing_account": ("Sent sign-in help after an access request", "mail"),
     "user.create": ("Created user", "user-plus"),

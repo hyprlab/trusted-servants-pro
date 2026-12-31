@@ -102,7 +102,7 @@ def _media_browse(args):
         # Who uploaded it; files with no recorded uploader go last
         # whichever way the list runs.
         query = query.outerjoin(User, MediaItem.uploaded_by == User.id)
-        order_cols = [func.lower(User.username), name_col, MediaItem.id]
+        order_cols = [func.lower(User.display_name), name_col, MediaItem.id]
     else:  # uploaded (created_at)
         sort = "uploaded"
         order_cols = [MediaItem.created_at, MediaItem.id]
@@ -111,7 +111,7 @@ def _media_browse(args):
         direction = "desc"
         order_cols = [c.desc() for c in order_cols]
     if sort == "by":
-        order_cols = [case((User.username.is_(None), 1), else_=0)] + order_cols
+        order_cols = [case((User.id.is_(None), 1), else_=0)] + order_cols
     return {
         "query": query.order_by(*order_cols),
         "q": q,

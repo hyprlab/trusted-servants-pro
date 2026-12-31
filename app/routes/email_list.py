@@ -280,15 +280,19 @@ def trusted_servants_blast_send():
         for sub in q.all():
             _add(sub.name, sub.email, "subscriber")
     if include_ig:
-        for u in User.query.filter(User.role == "intergroup_member").order_by(User.username.asc()).all():
-            _add(u.name or u.username, u.email, "intergroup")
+        for u in (
+            User.query.filter(User.role == "intergroup_member")
+            .order_by(db.func.lower(User.display_name))
+            .all()
+        ):
+            _add(u.display_name, u.email, "intergroup")
     if include_app:
         for u in (
             User.query.filter(User.role.notin_(("admin", "intergroup_member")))
-            .order_by(User.username.asc())
+            .order_by(db.func.lower(User.display_name))
             .all()
         ):
-            _add(u.name or u.username, u.email, "app_user")
+            _add(u.display_name, u.email, "app_user")
 
     if not recipients:
         flash(

@@ -60,13 +60,15 @@ things up.
 - Visitors ask for an account from the sign-in page or a popup on the public
   site.
 - New accounts start as Viewer and join the trusted servants email list.
-- An email that already has an account is sent its username and sign-in and
-  reset links instead.
+- An email that already has an account is sent sign-in and reset
+  links instead.
 
 ## Roles and security
 
 - Admin, editor and viewer roles with per-module access and two-factor
   sign-in.
+- Strong passwords made by TS Pro and shown only to their owner, from a
+  single-use link. No password is ever emailed.
 - Zoom, email and backup credentials are encrypted
   ([Security](DOCUMENTATION.md#security)).
 

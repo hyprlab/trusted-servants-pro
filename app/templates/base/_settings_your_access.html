@@ -17,8 +17,8 @@
         }.get(_role, 'perm-badge-viewer') %}
         <div class="your-access-head" data-find-skip>
           <div>
-            <div class="u-name">Signed in as <b>{{ current_user.username }}</b></div>
-            <p class="muted small">{{ current_user.email or '' }}</p>
+            <div class="u-name">Signed in as <b>{{ current_user.display_name }}</b></div>
+            {% if current_user.name %}<p class="muted small">{{ current_user.email }}</p>{% endif %}
           </div>
           <span class="perm-badge {{ _badge_cls }}">{{ _role_label }}</span>
         </div>
