@@ -40,9 +40,8 @@ All variables have defaults except `TSP_SECRET_KEY` and, on the first boot,
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `TSP_SECRET_KEY` | _none_ | Flask session signing key. **Required.** |
-| `TSP_ADMIN_EMAIL` | `admin@example.com` | The first admin's email address, which is also their username. Seeded on first boot only. |
+| `TSP_ADMIN_EMAIL` | `admin@example.com` | What the first admin signs in with. Seeded on first boot only. |
 | `TSP_ADMIN_PASSWORD` | _none_ | Seeded on first boot only, and required then. The seeded admin sets up two-factor authentication at first sign-in. |
-| `TSP_ADMIN_USERNAME` | `TSP_ADMIN_EMAIL` | Seeded on first boot only. Usernames are email addresses; one that isn't is replaced by `TSP_ADMIN_EMAIL`. |
 | `TSP_DATA_DIR` | `/data` | In-container data directory. Mounted to `./data` by default. |
 | `TSP_UPLOAD_DIR` | `$TSP_DATA_DIR/uploads` | Where uploaded files are stored. |
 | `TSP_TMP_DIR` | _the data volume_ | Scratch location for building backup archives. Defaults to the data volume (guaranteed headroom); point it at a dedicated scratch disk to override. Falls back to the system temp dir if unwritable. |
@@ -56,9 +55,28 @@ All variables have defaults except `TSP_SECRET_KEY` and, on the first boot,
 | `TSP_DEBUG` | `0` | Local development only: plain HTTP cookies, a fallback secret key, and a seeded admin (`TSP_ADMIN_EMAIL`, password `admin`) without two-factor. Never in production. |
 
 !!! note "The admin variables only seed the first boot"
-    `TSP_ADMIN_EMAIL` / `TSP_ADMIN_PASSWORD` / `TSP_ADMIN_USERNAME` create the
-    initial admin **only when the database is empty**. Changing them later has no
+    `TSP_ADMIN_EMAIL` / `TSP_ADMIN_PASSWORD` create the initial admin **only when the database is empty**. Changing them later has no
     effect — manage users from **Settings → Users** instead.
+
+## Signing in and passwords
+
+People sign in with their email address. Someone who has a username from before
+6.13.0 can still use it, until an admin turns that off under **Settings → Users
+→ Edit**.
+
+Nobody chooses a password, and none is ever emailed or shown to an admin. A new
+user, and anyone who needs a new password, gets a link. It shows a strong
+password made for them, which they save and type back once to finish.
+
+| Link | Works for |
+| --- | --- |
+| **Forgot password?** on the sign-in page | 1 hour |
+| **Reset password** on a user, sent by an admin | 24 hours |
+| A new account's first password | 7 days |
+
+Each link works once. If email isn't set up, choose **Get a link** in the same
+place and pass it on yourself. **Stop the old password now** signs the account
+out at once, for when someone else may be using it.
 
 ## Upload size
 

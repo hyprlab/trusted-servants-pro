@@ -41,7 +41,7 @@ services:
 
 TS Pro signs session cookies with `TSP_SECRET_KEY`, and seeds the first
 admin with `TSP_ADMIN_PASSWORD`. It won't start on an empty database without
-both. `TSP_ADMIN_EMAIL` is the admin's email address and username. Write them
+both. `TSP_ADMIN_EMAIL` is the address the admin signs in with. Write them
 into a `.env` file next to the compose file:
 
 ```bash
@@ -69,8 +69,8 @@ Open the two entry points:
 → http://localhost:8090/tspro   # admin backend
 ```
 
-Sign in to the admin with your `TSP_ADMIN_EMAIL` address as the username and
-the password from your `.env`. The first sign-in walks you through setting up
+Sign in to the admin with your `TSP_ADMIN_EMAIL` address and the
+password from your `.env`. The first sign-in walks you through setting up
 two-factor authentication with an authenticator app.
 
 ## What next?

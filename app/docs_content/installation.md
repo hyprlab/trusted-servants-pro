@@ -135,12 +135,11 @@ When it finishes, the installer prints your TS Pro URL — either
 `https://<your-domain>` or `https://<server-ip>`, and the seeded admin:
 
 ```text
-username : admin@example.com   (or the TSP_ADMIN_EMAIL you passed)
+email    : admin@example.com   (or the TSP_ADMIN_EMAIL you passed)
 password : (a random password the installer generated)
 ```
 
-Usernames are email addresses. The admin's is `admin@example.com` unless you
-pass `TSP_ADMIN_EMAIL` with the non-interactive install below. The password is
+The admin signs in with `admin@example.com` unless you pass `TSP_ADMIN_EMAIL` with the non-interactive install below. The password is
 also saved in `/opt/tspro/.env`; to choose your own, pass `TSP_ADMIN_PASSWORD`.
 The first sign-in walks the admin through setting up two-factor
 authentication.
@@ -165,9 +164,8 @@ Recognized installer variables:
 | `TSP_IMAGE` | `hyprlab/tspro:latest` | Image tag to deploy. |
 | `TSP_DOMAIN` | _unset_ | Public hostname. If set, Caddy requests a Let's Encrypt cert. |
 | `TSP_ACME_EMAIL` | `admin@$TSP_DOMAIN` | Contact address for renewal notices. |
-| `TSP_ADMIN_EMAIL` | `admin@example.com` | The first admin's email address and username. Seeded on first boot only. |
+| `TSP_ADMIN_EMAIL` | `admin@example.com` | What the first admin signs in with. Seeded on first boot only. |
 | `TSP_ADMIN_PASSWORD` | _random, printed at the end_ | Seeded on first boot only. |
-| `TSP_ADMIN_USERNAME` | `TSP_ADMIN_EMAIL` | Seeded on first boot only. Usernames are email addresses; one that isn't is replaced by `TSP_ADMIN_EMAIL`. |
 
 ## Path B: Docker Compose (any machine)
 
@@ -226,8 +224,7 @@ database and uploads persist in `./data` next to the compose file.
 
 Trusted Servants Pro signs session cookies with `TSP_SECRET_KEY` and seeds the
 first admin with `TSP_ADMIN_PASSWORD`; it won't start on an empty database
-without both. `TSP_ADMIN_EMAIL` is the admin's email address, which is also
-their username. Write all three into a `.env` file beside your compose file:
+without both. `TSP_ADMIN_EMAIL` is the address the admin signs in with. Write all three into a `.env` file beside your compose file:
 
 ```bash
 echo "TSP_SECRET_KEY=$(openssl rand -hex 32)" > .env
@@ -252,14 +249,13 @@ pulling it, use `docker compose up -d --build`.)
 → http://localhost:8090/tspro   # admin
 ```
 
-Sign in with your `TSP_ADMIN_EMAIL` address as the username and the password
-from your `.env`, and set up two-factor authentication when it asks.
+Sign in with your `TSP_ADMIN_EMAIL` address and the password from your `.env`, and set up two-factor authentication when it asks.
 
 ## After installation
 
 A few things worth doing right away:
 
-- **Change the admin password** (Settings → Users) if you haven't already.
+- **Get a new admin password** (Settings → Users → Reset password) if anyone else has seen the first one.
 - **Set up email** (Settings → Domain / Email) so access-request notifications can be
   delivered, and send yourself a test message. Then choose who gets which email under
   [Email Alerts](email-alerts.md).
@@ -289,8 +285,9 @@ is unset. Confirm your `.env` defines it and that it sits next to the compose
 file, then `docker compose up -d` again.
 
 **I forgot the admin password.** The `TSP_ADMIN_*` variables only seed the
-*first* boot — changing them later has no effect. Reset the password from
-another admin account under Settings → Users.
+*first* boot — changing them later has no effect. Choose
+**Forgot password?** on the sign-in page, or ask another admin for a link
+(Settings → Users → Reset password).
 
 ## Next steps
 
