@@ -31,7 +31,7 @@
         <button type="button" class="btn btn-sm" data-row-remove aria-label="Remove this person">Remove</button>
         <label>Email<input type="email" name="new_email" maxlength="255" autocomplete="off"></label>
         <label>Phone<input type="tel" name="new_phone" maxlength="64" autocomplete="off"></label></div></template>
-      <label>Notes<textarea name="notes" rows="4" placeholder="Customer number, support phone, who pays for it">{{ account.notes if account }}</textarea></label>
+      <label>Notes<textarea name="notes" rows="4">{{ account.notes if account }}</textarea></label>
       <h2 class="rb-title">Services</h2>
       <div class="rb-people rb-services" data-rows="rb-service">{% for r in services %}<div class="rb-person" role="group" aria-label="{{ r.name }}" id="service-{{ r.id }}">
         {% call service_fields(payments, due, now, r) %}{{ remove_service }}{% endcall %}
