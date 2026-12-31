@@ -9,6 +9,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 ### Added
 
 - Six Run Book outlines in the section TS Pro: update, auto-updates, containers, backups, relay and tspro-backup.
+- Those and Restore from a backup are added to every Run Book as procedures, once: when it is turned on, or at the first start where it already is (`starters.add_included`, `SiteSetting.runbook_seeded`). A procedure with the same title is left alone, and a deleted one stays deleted.
 
 ### Changed
 

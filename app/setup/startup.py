@@ -5,6 +5,7 @@ off-site backup scheduler."""
 
 from ..migrate_sqlite import _migrate_sqlite
 from ..models import db
+from ..runbook.starters import add_included as _add_runbook_procedures
 from .data_migrations import (
     _backfill_media,
     _migrate_trusted_servant_user_id_nullable,
@@ -78,6 +79,7 @@ def prepare_database(app):
         # row without it dangling.
         _seed_homepage_page(app)
         _seed_website(app)
+        _add_runbook_procedures()
         _backfill_media(app)
         _migrate_unique_post_slugs(app)
         _migrate_trusted_servant_user_id_nullable(app)

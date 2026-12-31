@@ -11,7 +11,7 @@ widget.
 
 New features:
 
-- Run Book: outlines for updating TS Pro from the terminal, automatic updates, managing the Docker containers, backups, TS Pro Relay and TS Pro Backup
+- Run Book: every run book now has procedures for updating TS Pro from the terminal, automatic updates, managing the Docker containers, backups, restoring, TS Pro Relay and TS Pro Backup
 
 Changes:
 

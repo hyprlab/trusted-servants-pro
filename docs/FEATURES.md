@@ -96,8 +96,8 @@ things up.
 
 - For admins only: procedures with earlier versions, the accounts the group
   depends on, their services and people.
-- Outlines to start from, including how to update, back up and look after TS
-  Pro itself.
+- Starts with procedures for updating, backing up and restoring TS Pro, and
+  has outlines for more.
 - Says where each password is kept and who can sign in, never the password.
 - Finds the logo of each account and service by itself, with a chooser for
   another icon or your own.
