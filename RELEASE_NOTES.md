@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- Run Book: narrow columns in the offline copy beside a long note
+
 ## 6.16.0 — 2026-12-31 (latest)
 
 New features:

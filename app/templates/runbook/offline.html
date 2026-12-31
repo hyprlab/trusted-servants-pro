@@ -20,7 +20,11 @@
   .note { margin: 16px 0; padding: 10px 14px; border: 1px solid #999; border-radius: 6px; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
   .bar :is(a, button) { padding: 8px 14px; border: 1px solid #999; border-radius: 6px; background: #f5f5f5; color: #111; font: inherit; text-decoration: none; cursor: pointer; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  /* Fixed, or a long note takes the room of the columns beside it. */
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+  .accounts th:last-child, .services th:nth-child(2) { width: 38%; }
+  .accounts th:nth-child(2) { width: 26%; }
+  .services th:first-child { width: 20%; }
   th, td { padding: 7px 10px 7px 0; border-bottom: 1px solid #ccc; text-align: left; vertical-align: top; }
   tr, img { break-inside: avoid; }
   .lines { white-space: pre-line; }
@@ -42,12 +46,12 @@
 {% if pages %}<h2>Procedures</h2>{% for p in pages %}
 <section><h3>{{ p.title }}</h3><p class="small">{{ [p.section, 'Last checked ' ~ day(p.checked_on) if p.checked_on]|select|join('. ') }}</p><div class="text">{{ p.body|markdown_block }}</div></section>{% endfor %}{% endif %}
 {% if accounts %}<h2>Accounts</h2>
-<table><thead><tr><th>Account</th><th>Password kept in</th><th>Who can sign in</th></tr></thead><tbody>{% for a in accounts %}
+<table class="accounts"><thead><tr><th>Account</th><th>Password kept in</th><th>Who can sign in</th></tr></thead><tbody>{% for a in accounts %}
 <tr><td><b>{{ a.name }}</b>{% for line in [a.purpose, a.url, 'Username: ' ~ a.login if a.login, 'Help: ' ~ a.support if a.support, a.notes] if line %}<br>{{ line }}{% endfor %}</td>
 <td>{{ a.kept_in or 'Not said' }}{% if a.has_two_factor %}{% for f in a.factors %}<br>{{ 'Two-factor: ' if loop.first }}{{ f.name }}{% else %}<br>Two-factor codes: not said{% endfor %}{% endif %}{% if a.changed_on %}<br><span class="small">Changed {{ day(a.changed_on) }}</span>{% endif %}</td>
 <td>{% for h in a.people if not h.has_left %}<b>{{ h.name }}</b>{% for line in [h.email, h.phone] if line and line != h.name %}<br>{{ line }}{% endfor %}{{ '<br>'|safe if not loop.last }}{% else %}Nobody{% endfor %}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if services %}<h2>Services</h2>
-<table><thead><tr><th>Renews</th><th>What</th><th>Notes</th></tr></thead><tbody>{% for r in services %}
+<table class="services"><thead><tr><th>Renews</th><th>What</th><th>Notes</th></tr></thead><tbody>{% for r in services %}
 <tr><td>{{ day(due.renews_on(r, now)) }}</td><td><b>{{ r.name }}</b>{% if r.cost %}<br>{{ r.cost }}{% endif %}<br>{{ r.account.name }}{% if r.payment %}<br>Paid with {{ r.payment.name }}{% endif %}</td><td class="lines">{{ r.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if payments %}<h2>Payment methods</h2>
 <table><thead><tr><th>What</th><th>Billing address</th><th>Notes</th></tr></thead><tbody>{% for p in payments %}

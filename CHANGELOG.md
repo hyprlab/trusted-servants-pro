@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Fixed
+
+- The tables of the Run Book's offline copy have set column widths. A long note under an account took the room of Who can sign in, whose email addresses broke every few letters.
+
 ## [6.16.0] — 2026-12-31
 
 ### Added
