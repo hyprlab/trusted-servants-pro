@@ -1,7 +1,6 @@
 {% extends "runbook/_layout.html" %}
 {% from "runbook/_parts.html" import sort_th with context %}
 {% from "runbook/_parts.html" import when, can_renew, to_accounts, EVERY %}
-{% block side_top %}{{ search_form(url_for('main.runbook_services'), {'sort': sort}, q, 'Search services', 'Search services') }}{% endblock %}
 {% block list %}
 {% if rows %}
 <table class="tbl fb-tbl lst-tbl">
@@ -18,6 +17,5 @@
       {% call row_menu('Actions for ' ~ r.name, compact=true) %}
       {% if can_renew(r) %}<form method="post" action="{{ url_for('main.runbook_renewed', row_id=r.id) }}">{{ hidden() }}<button class="row-menu-item">{{ icon('check') }}<span>{{ 'Mark as renewed' if r.every_months else 'Mark as done' }}</span></button></form>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='services', row_id=r.id), r.name, "Nobody is reminded of it any more.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
-{% elif q %}{% call empty('search', 'No service matches “' ~ q ~ '”.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_services') }}" data-swap>Show all</a>{% endcall %}
 {% else %}{% call empty('calendar-clock', 'No services yet') %}{{ to_accounts() }}{% endcall %}{% endif %}
 {% endblock %}

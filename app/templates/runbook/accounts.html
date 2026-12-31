@@ -1,8 +1,6 @@
 {% extends "runbook/_layout.html" %}
 {% from "runbook/_parts.html" import sort_th with context %}
 {% macro holder(h) %}<a{% if h.has_left %} class="rb-gone" title="Has left, and still knows the password"{% endif %} href="{{ url_for('main.runbook_person', person_id=h.id) }}">{{ h.name }}</a>{% endmacro %}
-{% block side_top %}{{ search_form(url_for('main.runbook_accounts'), {'sort': sort}, q, 'Search accounts', 'Search accounts by name, use or notes') }}
-  <a class="btn btn-primary fb-side-upload" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endblock %}
 {% block list %}
 {% if rows %}
 <table class="tbl fb-tbl lst-tbl">
@@ -19,6 +17,5 @@
       {% call row_menu('Actions for ' ~ a.name, compact=true) %}
       {% if a.url %}<a class="row-menu-item" href="{{ a.url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}<span>Open the sign-in page</span></a>{% endif %}
       {{ confirm_delete(url_for('main.runbook_delete', kind='accounts', row_id=a.id), a.name, "The entry here is deleted" ~ (' with its services' if a.services else '') ~ ", not the account itself.") }}{% endcall %}</td></tr>{% endfor %}</tbody></table>
-{% elif q %}{% call empty('search', 'No account matches.') %}<a class="btn btn-sm" href="{{ url_for('main.runbook_accounts') }}" data-swap>Show all</a>{% endcall %}
 {% else %}{% call empty('key', 'No accounts yet') %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.runbook_account') }}">{{ icon('plus') }} Add an account</a>{% endcall %}{% endif %}
 {% endblock %}

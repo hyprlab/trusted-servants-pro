@@ -28,6 +28,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 - Login screens saved with Wave show a gradient in the same colors.
 - `login_appearance.js` is split: text contrast is in `login_ink.js`, the picture in `login_image.js`.
 - The Run Book's accounts, people, payment methods and procedures open beside its sidebar (`runbook/_layout.html`, block `main`).
+- The search beside the Run Book looks in all of its parts (`/runbook/search`, `routes/search_runbook.py`) in place of one search per list. It follows the typing on a list and runs on Enter beside an entry.
 
 ### Removed
 

@@ -7,13 +7,24 @@
 {% from "_row_menu.html" import row_menu %}
 {% from "_list_page.html" import search_form, side_link %}
 {% from "runbook/_parts.html" import hidden, day, confirm_delete, empty %}
+{#- The button above the parts, by part, and which one that is: for what a
+    search found, the part it was started from (`back`). -#}
+{% set add = {
+  'pages': ('main.runbook_page_new', 'New procedure'),
+  'accounts': ('main.runbook_account', 'Add an account'),
+  'payments': ('main.runbook_payment', 'Add a payment method'),
+  'people': ('main.runbook_person', 'Add a person'),
+} %}
+{% set here = part or back %}
 {% block heading %}Run Book{% endblock %}
 {% block heading_help %}{% if not entry %}The Run Book contains all the information needed to maintain various accounts and services for this fellowship. NEVER store passwords here as the contents of the Run Book are not encrypted.{% endif %}{% endblock %}
 {% block content %}
 <div class="fb-pick fb-pick--page lst-page">
 <aside class="fb-side" aria-label="Run book">
-  {% block side_top %}{% endblock %}
-  <nav class="fb-side-group fb-side-keep rb-parts" aria-label="Parts of the run book"{% if not entry %} data-swap-nav="fresh"{% endif %}>
+  {#- Beside an entry it searches on Enter: what is found can't take the place of a form. -#}
+  {{ search_form(url_for('main.runbook_search'), {'part': here, 'sort': sort|default(none)}, q, 'Search the run book', live=not entry) }}
+  {% if here in add %}<a class="btn btn-primary fb-side-upload" href="{{ url_for(add[here][0]) }}">{{ icon('plus') }} {{ add[here][1] }}</a>{% endif %}
+  <nav class="fb-side-group fb-side-keep rb-parts" aria-label="Parts of the run book" data-live="parts"{% if not entry %} data-swap-nav="fresh"{% endif %}>
     <h3 class="fb-side-title">Run book</h3>
     {% if to_do or part == 'attention' %}{{ side_link(url_for('main.runbook_attention'), 'bell', 'Needs attention', to_do|length, part == 'attention') }}{% endif %}
     {{ side_link(url_for('main.runbook'), 'clipboard', 'Procedures', totals.pages, part == 'pages') }}

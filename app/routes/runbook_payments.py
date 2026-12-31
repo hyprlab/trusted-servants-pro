@@ -2,12 +2,12 @@
 """What the services in the run book are paid with: the list, and a page for
 each card or payment app account with the services billed to it."""
 
-from flask import abort, request, url_for
+from flask import abort, url_for
 
 from ..models import RunbookPayment, RunbookService, db
 from ..runbook import forms
 from .core import bp
-from .runbook import in_order, matching, render, runbook_required
+from .runbook import in_order, render, runbook_required
 from .runbook_records import add_page, by_name, payments, save_page
 
 COLUMNS = {
@@ -21,10 +21,8 @@ COLUMNS = {
 @bp.route("/runbook/payments")
 @runbook_required
 def runbook_payments():
-    q = request.args.get("q", "").strip()
-    fields = ("name", "label", "holder", "handle", "address", "notes", "pays_for")
-    rows, sort = in_order(matching(payments(), q, *fields), COLUMNS, "name")
-    return render("payments", "payments", rows=rows, q=q, sort=sort)
+    rows, sort = in_order(payments(), COLUMNS, "name")
+    return render("payments", "payments", rows=rows, sort=sort)
 
 
 @bp.route("/runbook/payments/new")

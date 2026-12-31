@@ -2,12 +2,12 @@
 """The run book's accounts: the list, and a page for each with where its
 password is kept and who can sign in."""
 
-from flask import abort, flash, redirect, request, url_for
+from flask import abort, flash, redirect, url_for
 
 from ..models import RunbookAccount, RunbookPasswordChange, RunbookPerson, RunbookService, db
 from ..runbook import due, forms, handover, known
 from .core import _get_site_setting, bp
-from .runbook import in_order, matching, render, runbook_required
+from .runbook import in_order, render, runbook_required
 from .runbook_records import (
     add_page,
     by_name,
@@ -31,12 +31,8 @@ COLUMNS = {
 @bp.route("/runbook/accounts")
 @runbook_required
 def runbook_accounts():
-    q = request.args.get("q", "").strip()
-    rows = matching(
-        by_name(RunbookAccount), q, "name", "purpose", "login", "kept_in", "support", "notes", "who"
-    )
-    rows, sort = in_order(rows, COLUMNS, "name")
-    return render("accounts", "accounts", rows=rows, q=q, sort=sort)
+    rows, sort = in_order(by_name(RunbookAccount), COLUMNS, "name")
+    return render("accounts", "accounts", rows=rows, sort=sort)
 
 
 # ———— One account ————

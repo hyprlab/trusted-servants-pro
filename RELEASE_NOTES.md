@@ -28,6 +28,7 @@ Changes:
 - Login Screen: Warp is the transition of new installs
 - Login Screen: Wave, Particles and the Lattice and Veil transitions are gone
 - Run Book sidebar stays on its edit pages
+- One search for the whole Run Book
 
 ## 6.13.0 — 2026-12-30 (latest)
 

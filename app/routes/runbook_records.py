@@ -13,7 +13,7 @@ from ..models import RunbookPayment, RunbookService, db
 from ..runbook import due, forms, handover
 from .core import _get_site_setting, bp
 from .editor_save import _editor_save_failed, _post_save_wants_json
-from .runbook import NOT_HERE, in_order, matching, render, runbook_required
+from .runbook import NOT_HERE, in_order, render, runbook_required
 
 # ———— The list ————
 
@@ -52,12 +52,8 @@ def runbook_renewals():
 @bp.route("/runbook/services")
 @runbook_required
 def runbook_services():
-    q = request.args.get("q", "").strip()
-    rows = matching(
-        RunbookService.query.order_by(RunbookService.due_on).all(), q, "name", "cost", "notes", "under"
-    )
-    rows, sort = in_order(rows, COLUMNS, "due")
-    return render("services", "services", rows=rows, q=q, sort=sort)
+    rows, sort = in_order(RunbookService.query.order_by(RunbookService.due_on).all(), COLUMNS, "due")
+    return render("services", "services", rows=rows, sort=sort)
 
 
 # ———— Saving an entry ————

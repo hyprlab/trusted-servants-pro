@@ -88,13 +88,6 @@ def in_order(rows, columns, first=""):
     return [*sorted(filled, key=value, reverse=sort.startswith("-")), *blank], sort
 
 
-def matching(rows, query, *names):
-    """The rows with every word of the search in one of these fields."""
-    words = query.lower().split()
-    texts = ((row, " ".join(str(getattr(row, name) or "") for name in names).lower()) for row in rows)
-    return [row for row, text in texts if all(word in text for word in words)]
-
-
 # ———— Reading ————
 
 
@@ -108,11 +101,10 @@ COLUMNS = {
 @bp.route("/runbook")
 @runbook_required
 def runbook():
-    q = request.args.get("q", "").strip()
     pages = offline.in_order(RunbookPage.query.all())
-    shown, sort = in_order(matching(pages, q, "title", "section", "body"), COLUMNS)
+    shown, sort = in_order(pages, COLUMNS)
     shown.sort(key=lambda p: not p.is_pinned)  # those stay at the top
-    return render("pages", "pages", pages=shown, q=q, sort=sort, starters=STARTERS)
+    return render("pages", "pages", pages=shown, sort=sort, starters=STARTERS)
 
 
 @bp.route("/runbook/attention")
