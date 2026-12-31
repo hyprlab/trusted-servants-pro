@@ -27,17 +27,7 @@
           <label>Fellowship type<select name="program_id"><option value="">Choose one</option>{% for p in programs %}<option value="{{ p.id }}">{{ p.code }}{% if p.name != p.code %}: {{ p.name }}{% endif %}</option>{% endfor %}</select></label>
           <label>Contact name<input name="contact_name" maxlength="120" placeholder="(optional)"></label>
           <label>Website<input name="website" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="(optional)"></label></div></div></section>
-      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('key') }}<span>Password</span></div><p>A group with an email address gets a link to choose its own, unless you set one here.</p></div>
-        <div class="dlg-section-fields user-edit-toggles"><label class="mode-toggle user-edit-toggle"><input type="checkbox" data-own-password><span class="mode-track"><span class="mode-thumb"></span></span><span class="user-edit-toggle-label"><b>Set a password now</b></span></label>
-          <fieldset class="mxa-password" data-password-box disabled hidden><div class="dlg-section-fields pwgen" data-pwgen>{% include "users/_pwgen_fields.html" %}</div>
-            <label class="mode-toggle user-edit-toggle"><input type="checkbox" name="send_email" value="1" checked><span class="mode-track"><span class="mode-thumb"></span></span><span class="user-edit-toggle-label"><b>Email it to the group</b><span class="muted smaller">Sends the email address and the password.</span></span></label></fieldset></div></section></div>
+      <section class="card data-card dlg-section"><div class="dlg-section-intro"><div class="data-card-head">{{ icon('key') }}<span>Password</span></div><p>A group with an email address gets a strong one from a link.</p></div>
+        <div class="dlg-section-fields user-edit-toggles"><label class="mode-toggle user-edit-toggle"><input type="checkbox" name="send_email" value="1" checked><span class="mode-track"><span class="mode-thumb"></span></span><span class="user-edit-toggle-label"><b>Email the link</b><span class="muted smaller">Turn it off to get the link and pass it on yourself.</span></span></label></div></section></div>
     <div class="modal-foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Add</button></div></form></div></div>
-{% include "users/_pwgen_script.html" %}
-<script>
-document.querySelector('[data-own-password]').addEventListener('change', (e) => {
-  const box = document.querySelector('[data-password-box]');
-  box.disabled = box.hidden = !e.target.checked;
-  if (e.target.checked) box.querySelector('[data-pwgen-generate]').click();
-});
-</script>
 {% endblock %}

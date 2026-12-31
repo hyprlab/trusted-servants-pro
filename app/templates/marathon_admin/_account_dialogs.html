@@ -31,7 +31,7 @@
     for (const name of ['password_reset_allowed', 'mfa_required']) form.elements[name].checked = account[name];
     const row = form.querySelector('[data-account-password]'), reset = row.querySelector('button');
     row.hidden = !account.email;
-    Object.assign(reset.dataset, { uid: account.id, username: account.group_name, email: account.email });
+    Object.assign(reset.dataset, { uid: account.id, name: account.group_name, email: account.email });
     document.querySelector('[data-account-opener]').click();
   });
 })();

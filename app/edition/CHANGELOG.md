@@ -6,6 +6,22 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- The page of a group's password link shows a generated password (`auth.policy.generate_password`), which the group types back to finish. Until then the old one works. Its hash waits in `marathon_account.reset_password_hash`.
+- **Stop the old password now** and **Get a link** in a group's Reset password, from TS Pro.
+
+### Changed
+
+- Merge TS Pro 6.13.0: passwords are never emailed, and TS Pro users sign in with their email.
+- Groups no longer choose passwords, at sign-up, by link or on their profile, and an admin can't set one. The links work for 1 hour (asked for by the group), 24 hours (sent by an admin) or 7 days (a first password), like TS Pro's.
+- When an email with a link can't be sent, the group's page opens Reset password to make one, in place of a link in the page's address.
+- Emails with a password link greet the contact by name.
+
+### Fixed
+
+- The link for a new password kept working after a group changed its email address on its profile.
+
 ## [6.12.1-marathon.1] — 2026-12-30
 
 ### Changed

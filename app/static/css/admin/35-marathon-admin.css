@@ -16,8 +16,6 @@
 .st-controls .mxa-facts dd { text-align: right; font-size: var(--fs-sm); font-weight: 600; }
 .mxa-lines { white-space: pre-line; }
 .mxa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-md); }
-.mxa-password { display: grid; gap: var(--gap-lg); margin: 0; padding: 0; border: 0; }
-.mxa-password[hidden] { display: none; }
 .mxa-signup > .ds-seg-btns { align-self: start; width: fit-content; }
 #signup-modal textarea { font-family: inherit; }
 .mxa-signup { padding-bottom: 6px; }

@@ -2,6 +2,6 @@
 {% extends "marathons/account/door.html" %}
 {% block page_title %}Request sent{% endblock %}
 {% block words %}<h1>Your request is in</h1>
-<p class="mx-lead">We look at each new account before it can post. When yours is approved, you'll get an email with a link to choose your password.</p>
+<p class="mx-lead">We look at each new account before it can post. When yours is approved, you'll get an email with a link for your password.</p>
 {% if mx.contact_email %}<p class="ac-door-more">Questions? Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>.</p>{% endif %}
 <a class="mx-btn mx-btn--accent mx-btn--big" href="/">Back to the site</a>{% endblock %}

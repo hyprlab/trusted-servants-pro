@@ -5,6 +5,22 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- strong generated passwords for groups, shown once behind a link and never emailed
+- "Stop the old password now" when an admin resets a group's password
+
+Changes:
+
+- update to TS Pro 6.13.0: sign in with your email, no more usernames
+- groups no longer choose their own password; the ones they have keep working
+- "Get a new password" on a group's profile
+- links for a new password work for 1 hour, or 24 hours when an admin sends one
+
+Fixes:
+
+- password links that kept working after a group changed its email address
+
 ## 6.12.1-marathon.1 — 2026-12-30 (latest)
 
 Changes:

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Fellowship accounts: who is signed in at /account, sign-in limits,
-passwords and reset links. Kept apart from TS Pro admin: a fellowship account
+passwords and the links that give one. Kept apart from TS Pro admin: a fellowship account
 is no TS Pro user, and signing in here opens nothing under /tspro."""
 
 import hashlib
@@ -12,16 +12,14 @@ from flask import g, redirect, request, session, url_for
 from sqlalchemy import func
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from ..auth.policy import _WEAK_PASSWORDS, _timing_equalizer_hash, is_email_username
+from ..auth.password_links import HOURS
+from ..auth.policy import _timing_equalizer_hash, generate_password, is_email_address
 from ..colors import slugify
 from ..models import LoginFailure, db
 from ..models.marathons import STAND_IN, MarathonAccount
 from . import times
 
 SESSION_KEY = "mx_account"
-MIN_PASSWORD = 10
-RESET_HOURS = 2
-INVITE_HOURS = 24 * 7  # the link a new account chooses its first password with
 # How many tries each address gets, by what is being tried (LoginFailure.kind).
 WINDOW = timedelta(minutes=15)
 LIMITS = {"mx_user": 8, "mx_code": 8, "mx_ip": 20, "mx_reset": 5, "mx_join": 5, "mx_send": 15}
@@ -151,24 +149,13 @@ def clear_tries(email, *kinds):
 
 
 # ———— Passwords ————
+# As for TS Pro users (auth/password_links.py), nobody chooses a password and
+# none is ever emailed: a single-use link shows a generated one.
 
 
-def password_problem(password, email=""):
-    """Why a password can't be used, or ""."""
-    password = password or ""
-    if len(password) < MIN_PASSWORD:
-        return f"Use at least {MIN_PASSWORD} characters. A few unrelated words work well."
-    lowered = password.lower()
-    if lowered in _WEAK_PASSWORDS or lowered == clean_email(email) or len(set(lowered)) < 5:
-        return "That password is too easy to guess. Try a few unrelated words."
-    return ""
-
-
-def set_password(account, password):
-    account.password_hash = generate_password_hash(password)
+def _signs_out(account):
+    """The caller commits."""
     account.session_version = (account.session_version or 0) + 1
-    account.reset_token_hash = None
-    account.reset_expires_at = None
 
 
 def check_password(account, password):
@@ -178,24 +165,59 @@ def check_password(account, password):
     return bool(stored) and good
 
 
+def stop_password(account):
+    """The group has none until its link is used. The caller commits."""
+    account.password_hash = None
+    _signs_out(account)
+
+
 def _hashed(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def new_reset_token(account, hours=RESET_HOURS):
-    """A single-use token for a link that sets the password."""
+def new_link(account, kind):
+    """The token of a new link, which replaces the one before. ``kind`` is a
+    key of HOURS, for how long it works."""
     token = secrets.token_urlsafe(32)
+    cancel_link(account)
     account.reset_token_hash = _hashed(token)
-    account.reset_expires_at = times.utcnow() + timedelta(hours=hours)
+    account.reset_expires_at = times.utcnow() + timedelta(hours=HOURS[kind])
     db.session.commit()
     return token
 
 
-def by_reset_token(token):
+def cancel_link(account):
+    """The caller commits."""
+    account.reset_token_hash = account.reset_expires_at = account.reset_password_hash = None
+
+
+def by_link(token):
     account = MarathonAccount.query.filter_by(reset_token_hash=_hashed(token or "")).first()
     if account is None or not account.reset_expires_at or account.reset_expires_at < times.utcnow():
         return None
     return account
+
+
+def offer_password(account):
+    """A generated password for the page a link opens. The account gets it
+    once it has been typed back (``take_password``)."""
+    password = generate_password(email=account.email)
+    account.reset_password_hash = generate_password_hash(password)
+    db.session.commit()
+    return password
+
+
+def take_password(account, typed):
+    """Give the account the password it was offered, if this is the one."""
+    offered = account.reset_password_hash
+    if not offered or not check_password_hash(offered, (typed or "").strip()):
+        return False
+    account.password_hash = offered
+    _signs_out(account)
+    cancel_link(account)
+    db.session.commit()
+    clear_tries(account.email, "mx_user")
+    return True
 
 
 # ———— Making and editing one ————
@@ -213,7 +235,7 @@ def unique_slug(model, text, *, own_id=None, reserved=()):
 
 def valid_email(value):
     value = clean_email(value)
-    return is_email_username(value) and not value.endswith(STAND_IN)
+    return is_email_address(value) and not value.endswith(STAND_IN)
 
 
 def pick_list(*, kept=False):

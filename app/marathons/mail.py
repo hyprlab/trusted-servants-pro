@@ -3,6 +3,7 @@
 site with no mail set up sends none, and the admin passes the news on."""
 
 from .. import alerts
+from ..auth.password_links import valid_for
 from ..frontend.branded_email import _render_branded_email
 from ..mail import send_mail
 from ..routes.site_settings import _public_url_for
@@ -27,6 +28,14 @@ def _send(site, to, subject, intro, *, link="", label="", note="", rows=None):
     )
     ok, _err = send_mail(site, to, f"{subject} | {name}", "\n\n".join(lines), body_html=html)
     return bool(ok)
+
+
+def _link_to(token):
+    return _public_url_for("marathons.reset_password", token=token)
+
+
+def _once(kind):
+    return f"The link works once, for {valid_for(kind)}."
 
 
 def _tell_admin(site, alert, account, subject, intro, label, *, link="", message=None):
@@ -93,19 +102,17 @@ def claimed(site, claim):
 
 def handed(site, account, moved, answer="", token=""):
     """Tells a group which marathons are its own now. With a ``token`` for one
-    that has yet to choose its password."""
+    that has no password yet."""
     names = ", ".join(m.title for m in moved)
     return _send(
         site,
         account.reach,
         "Your marathon is yours to manage" if len(moved) == 1 else "Your marathons are yours to manage",
         f"{names} {'is' if len(moved) == 1 else 'are'} now in the account of {account.group_name}. "
-        f"{'Choose a password' if token else 'Sign in'} to change the details, the schedule or the artwork.",
-        link=_public_url_for("marathons.reset_password", token=token)
-        if token
-        else _public_url_for("marathons.account_home"),
-        label="Choose a password" if token else "Open your marathons",
-        note=" ".join(filter(None, [answer, "The link works once, for seven days." if token else ""])),
+        f"{'Get your password' if token else 'Sign in'} to change the details, the schedule or the artwork.",
+        link=_link_to(token) if token else _public_url_for("marathons.account_home"),
+        label="Get your password" if token else "Open your marathons",
+        note=" ".join(filter(None, [answer, _once("invite") if token else ""])),
     )
 
 
@@ -133,17 +140,17 @@ def signup_code(site, email, code):
 
 
 def approved(site, account, token=""):
-    """With a ``token`` for an account that has yet to choose its password."""
+    """With a ``token`` for an account that has no password yet."""
     if token:
         return _send(
             site,
             account.reach,
             "Your account is approved",
-            f"{account.group_name} can now post marathons. Choose a password to start. After that you sign in "
+            f"{account.group_name} can now post marathons. Get your password to start. After that you sign in "
             f"with {account.reach}, and nothing you post needs our approval.",
-            link=_public_url_for("marathons.reset_password", token=token),
-            label="Choose a password",
-            note="The link works once, for seven days.",
+            link=_link_to(token),
+            label="Get your password",
+            note=_once("invite"),
         )
     return _send(
         site,
@@ -151,23 +158,6 @@ def approved(site, account, token=""):
         "Your account is approved",
         f"{account.group_name} can now post marathons. Sign in to add your first one. "
         "You can change it whenever you like, and nothing needs our approval.",
-        link=_public_url_for("marathons.sign_in"),
-        label="Sign in",
-    )
-
-
-def new_password(site, account, password, *, created=False):
-    """The password an admin chose for a group, with where to sign in."""
-    said = "An account was made for" if created else "An admin set a new password for"
-    return _send(
-        site,
-        account.reach,
-        "Your sign-in details" if created else "Your password has been reset",
-        f"{said} {account.group_name}. Sign in with the details below, then change the password on your profile.",
-        rows=[
-            {"label": "Email", "value": account.reach, "type": "email"},
-            {"label": "Password", "value": password, "type": "code"},
-        ],
         link=_public_url_for("marathons.sign_in"),
         label="Sign in",
     )
@@ -185,25 +175,40 @@ def declined(site, account):
     )
 
 
-def reset(site, account, token):
-    return _send(
-        site,
-        account.reach,
-        "Choose a new password",
-        f"Someone asked for a new password for {account.group_name}. The link works once, for two hours.",
-        link=_public_url_for("marathons.reset_password", token=token),
-        label="Choose a password",
-        note="If it wasn't you, ignore this email and your password stays the same.",
-    )
-
-
-def invited(site, account, token):
-    return _send(
-        site,
-        account.reach,
+# By kind of link (auth/password_links.py): the subject, what it says, the button and a note.
+_PASSWORD_LINKS = {
+    "forgot": (
+        "Get a new password",
+        "someone asked for a new password for {group}.",
+        "Get a new password",
+        "If it wasn't you, ignore this email and your password stays the same.",
+    ),
+    "admin": (
+        "Get a new password",
+        "an admin sent you this link to get a new password for {group}.",
+        "Get a new password",
+        "",
+    ),
+    "invite": (
         "Your account is ready",
-        f"An account was made for {account.group_name} to post marathons. Choose a password to start. "
-        "The link works once, for seven days.",
-        link=_public_url_for("marathons.reset_password", token=token),
-        label="Choose a password",
+        "an account was made for {group} to post marathons. Get your password to start. "
+        "After that you sign in with {email}.",
+        "Get your password",
+        "",
+    ),
+}
+
+
+def password_link(site, account, kind, token):
+    subject, says, label, note = _PASSWORD_LINKS[kind]
+    hello = f"Hello {account.contact_name}," if account.contact_name else "Hello,"
+    says = says.format(group=account.group_name, email=account.reach)
+    return _send(
+        site,
+        account.reach,
+        subject,
+        f"{hello} {says} {_once(kind)}",
+        link=_link_to(token),
+        label=label,
+        note=note,
     )

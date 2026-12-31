@@ -4,18 +4,11 @@ the page of one, and what an admin can do for its account that the Users
 screen does for a TS Pro user. The groups' own pages are in
 app/marathons/account_views.py."""
 
-from flask import abort, flash, redirect, request, url_for
+from flask import abort, flash, jsonify, redirect, request, url_for
 
 from .. import activity
 from ..auth.login import _is_safe_url
-from ..auth.policy import (
-    PASSWORD_GEN_ALPHABET,
-    PASSWORD_GEN_DEFAULT_LENGTH,
-    PASSWORD_GEN_LENGTHS,
-    PASSWORD_MIN_LENGTH,
-    PASSWORD_SYMBOLS,
-    validate_password_policy,
-)
+from ..auth.password_links import valid_for
 from ..marathons import accounts as fellowship_accounts
 from ..marathons import addresses, artwork, claims, drafting, links, mail, profile, queries, search, times
 from ..marathons import settings as marathon_settings
@@ -45,11 +38,6 @@ def _dialogs():
         "programs": queries.programs(active_only=False),
         "mail_ready": _get_site_setting().mail_ready(),
         "is_locked": fellowship_accounts.is_locked,
-        "pw_min_length": PASSWORD_MIN_LENGTH,
-        "pw_symbols": PASSWORD_SYMBOLS,
-        "pw_gen_lengths": PASSWORD_GEN_LENGTHS,
-        "pw_gen_default": PASSWORD_GEN_DEFAULT_LENGTH,
-        "pw_gen_alphabet_size": len(PASSWORD_GEN_ALPHABET),
     }
 
 
@@ -102,7 +90,7 @@ def _group_page(group, values, problems):
         look=ADMIN_LOOK,
         by_admin=True,
         cards=_its_marathons(group),
-        password_link=request.args.get("link", ""),
+        get_link=request.args.get("link") == "1",
         **lists,
     )
 
@@ -152,10 +140,10 @@ def _back(account):
 
 def _tell(account, first_answer):
     """Email a group what became of its account: ``(sent, token)``. The
-    token is for the link an approved one chooses its first password with."""
+    token is for the link an approved one gets its first password with."""
     s, token = _get_site_setting(), ""
     if account.is_approved and account.reach and not account.password_hash:
-        token = fellowship_accounts.new_reset_token(account, hours=fellowship_accounts.INVITE_HOURS)
+        token = fellowship_accounts.new_link(account, "invite")
         return mail.approved(s, account, token), token
     if first_answer and account.status in ("approved", "declined"):
         return getattr(mail, account.status)(s, account), token
@@ -180,8 +168,7 @@ def marathon_account_status(account_id):
     news = f". An email went to {account.email}" if sent else ""
     flash(f"{account.group_name} {said.get(status, 'is waiting again')}{news}", "success")
     if token and not sent:
-        flash("No email went out. Copy the link below and send it to the group", "warning")
-        return _to_group(account, link=token)
+        return _get_link(account)
     if first_answer and pending_accounts():
         return redirect(url_for("main.marathon_groups", show="pending"))
     return _to_group(account)
@@ -218,8 +205,6 @@ def _read_new(form):
         problem = "Enter the group's name"
     elif website is None:
         problem = links.problem()
-    elif form.get("password") and not email:
-        problem = "Enter the email address the group signs in with, or leave the password out"
     return values, email, problem
 
 
@@ -230,32 +215,28 @@ def _log(action, account, summary):
 @bp.route("/marathons/accounts/add", methods=["POST"])
 @admin_required
 def marathon_account_add():
-    """A group made by the admin: approved at once, its password set here
-    or chosen by the group through a link."""
+    """A group made by the admin: approved at once. With an email address
+    it gets its password from a link."""
     s = _get_site_setting()
     values, email, problem = _read_new(request.form)
-    password = request.form.get("password", "")
-    if not problem and password:
-        problem = _refused(password, email)
     if problem:
         flash(problem, "danger")
         return redirect(url_for("main.marathon_groups"))
     account = fellowship_accounts.made_by_admin(
         values.pop("group_name"), email=email, timezone=marathon_settings.default_zone(s), **values
     )
-    if password:
-        fellowship_accounts.set_password(account, password)
     db.session.add(account)
     db.session.commit()
     _log("marathon_account.create", account, f"Added the fellowship account {account.group_name}")
-    if email and not password:
-        return _password_link(s, account)
     flash(f"{account.group_name} added", "success")
-    if request.form.get("send_email") == "1":
-        if mail.new_password(s, account, password, created=True):
-            flash(f"Sign-in details sent to {account.email}", "success")
-        else:
-            flash("No email went out. Send the group its password yourself", "warning")
+    if not email:
+        return _to_group(account)
+    if request.form.get("send_email") != "1":
+        return _to_group(account, link=1)
+    token = fellowship_accounts.new_link(account, "invite")
+    if not mail.password_link(s, account, "invite", token):
+        return _get_link(account)
+    flash(f"Link sent to {email}. It works for {valid_for('invite')}", "success")
     return _to_group(account)
 
 
@@ -277,15 +258,15 @@ def marathon_account_edit(account_id):
     if problem:
         flash(problem, "danger")
         return _back(account)
+    could_reset, was_required = account.password_reset_allowed, account.mfa_required
     account.password_reset_allowed = request.form.get("password_reset_allowed") == "1"
-    was_required = account.mfa_required
     _set_two_factor(account, request.form.get("mfa_required") == "1")
     moved = bool(email) and email != account.email
     if moved:
         account.email = email
     # A link already sent went to the old address, or may not be used any more.
-    if moved or (account.password_hash and not account.password_reset_allowed):
-        account.reset_token_hash = account.reset_expires_at = None
+    if moved or (account.password_hash and could_reset and not account.password_reset_allowed):
+        fellowship_accounts.cancel_link(account)
     db.session.commit()
     _log("marathon_account.update", account, f"Edited the sign-in of {account.group_name}")
     if account.mfa_required != was_required:
@@ -298,39 +279,46 @@ def marathon_account_edit(account_id):
 # ———— Its password ————
 
 
-def _refused(password, email):
-    """Why TS Pro won't take this password for an account, or ""."""
-    ok, errors = validate_password_policy(password, email=email)
-    return "" if ok else "Password rejected: " + " ".join(errors)
+def _get_link(account):
+    """To its page, with the pane open that makes a link to pass on."""
+    flash("No email went out. Get a link here and send it to the group", "warning")
+    return _to_group(account, link=1)
+
+
+def _log_link(account, *, emailed, stopped):
+    said = f"{'Emailed' if emailed else 'Made'} a password link for {account.group_name}"
+    if stopped:
+        said += " and stopped the old password"
+    _log("marathon_account.password", account, said)
 
 
 @bp.route("/marathons/accounts/<int:account_id>/reset_password", methods=["POST"])
 @admin_required
 def marathon_account_reset(account_id):
-    """Set the password an admin generated or typed, and email it unless told
-    not to. As for TS Pro users (auth.users_reset_password), nothing changes
-    when that email fails."""
-    account, password = db.get_or_404(MarathonAccount, account_id), request.form.get("password", "")
-    by_mail = request.form.get("send_email", "1") == "1"
-    problem = _refused(password, account.email) if account.reach else "Add an email address first"
-    if not problem and by_mail and not mail.new_password(_get_site_setting(), account, password):
-        problem = "The email couldn't be sent, so the password wasn't changed. Use Save without emailing"
+    """Email a group a link for a new password. With ``send_email=0`` the
+    answer is the link itself, as JSON, for the admin to pass on, as for TS
+    Pro users (auth.users_reset_password)."""
+    account = db.get_or_404(MarathonAccount, account_id)
+    by_mail, kind = request.form.get("send_email", "1") == "1", "admin" if account.password_hash else "invite"
+    problem = "" if account.reach else "Add an email address first"
+    token = "" if problem else fellowship_accounts.new_link(account, kind)
+    if token and by_mail and not mail.password_link(_get_site_setting(), account, kind, token):
+        problem = "The link wasn't sent. Get a link instead and pass it on"
+    if problem and not by_mail:
+        return jsonify(error=problem), 400
     if problem:
         flash(problem, "danger")
         return _back(account)
-    fellowship_accounts.set_password(account, password)
-    db.session.commit()
-    fellowship_accounts.clear_tries(account.email)
-    _log(
-        "marathon_account.password",
-        account,
-        f"Reset the password of {account.group_name} (email_sent={'yes' if by_mail else 'no'})",
-    )
-    flash(f"Password reset for {account.group_name}", "success")
-    if by_mail:
-        flash(f"It was sent to {account.email}", "success")
-    else:
-        flash(f"No email was sent. The new password is: {password}", "success")
+    stopped = request.form.get("stop_password") == "1" and kind == "admin"
+    if stopped:
+        fellowship_accounts.stop_password(account)
+        db.session.commit()
+    _log_link(account, emailed=by_mail, stopped=stopped)
+    if not by_mail:
+        # At the address the admin is on, which a staging copy needs.
+        url = url_for("marathons.reset_password", token=token, _external=True)
+        return jsonify(url=url, valid_for=valid_for(kind))
+    flash(f"Link sent to {account.email}. It works once, for {valid_for(kind)}", "success")
     return _back(account)
 
 
@@ -342,26 +330,6 @@ def marathon_account_unlock(account_id):
     _log("marathon_account.unlock", account, f"Unlocked sign-in for {account.group_name}")
     flash(f"{account.group_name} can try to sign in again", "success")
     return _back(account)
-
-
-def _password_link(s, account):
-    """Send a link that sets the password, or show it to pass on."""
-    token = fellowship_accounts.new_reset_token(account, hours=fellowship_accounts.INVITE_HOURS)
-    if mail.invited(s, account, token):
-        flash(f"A link to choose a password went to {account.email}", "success")
-        return _to_group(account)
-    flash("Copy the link below and send it to the group. It works for seven days", "success")
-    return _to_group(account, link=token)
-
-
-@bp.route("/marathons/accounts/<int:account_id>/password-link", methods=["POST"])
-@admin_required
-def marathon_account_password(account_id):
-    account = db.get_or_404(MarathonAccount, account_id)
-    if not account.reach:
-        flash("Add an email address first", "danger")
-        return _to_group(account)
-    return _password_link(_get_site_setting(), account)
 
 
 @bp.route("/marathons/accounts/<int:account_id>/open", methods=["POST"])

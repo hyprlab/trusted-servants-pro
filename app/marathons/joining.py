@@ -4,7 +4,7 @@ builder (``mx_join``), so it is sent to the page that holds it; without such a
 page it has one of its own at /account/join.
 
 A sent form makes no account yet. A code goes to the email address, and the
-account is made once it is typed (join_code.py). Then the group chooses its
+account is made once it is typed (join_code.py). Then the group gets its
 password, at once or when an admin has approved the account (``signup_mode``
 in settings.py).
 
@@ -100,14 +100,14 @@ def _has_account(site, account, marathon, note):
     if account.status == "pending":
         return redirect(_waiting(marathon))
     if account.is_approved and not account.password_hash and account.password_reset_allowed:
-        return _choose_password(account)
+        return _get_password(account)
     got = f"{claims.said(claim)} " if claim and account.is_approved else ""
     flash(f"{got}You already have an account with that email address. Sign in here.", "success")
     return redirect(url_for("marathons.sign_in"))
 
 
-def _choose_password(account):
-    return redirect(url_for("marathons.reset_password", token=accounts.new_reset_token(account)))
+def _get_password(account):
+    return redirect(url_for("marathons.reset_password", token=accounts.new_link(account, "forgot")))
 
 
 def _claim(site, account, marathon, note):
@@ -134,12 +134,12 @@ def _make(site, sent, marathon, note):
     db.session.commit()
     if marathon is not None:
         _claim(site, account, marathon, note)
-        return _choose_password(account) if is_open else redirect(_waiting(marathon))
+        return _get_password(account) if is_open else redirect(_waiting(marathon))
     if not is_open:
         mail.new_account(site, account)
         return redirect(url_for("marathons.join_done"))
     mail.joined(site, account)
-    return _choose_password(account)
+    return _get_password(account)
 
 
 def _confirmed(site, sent):

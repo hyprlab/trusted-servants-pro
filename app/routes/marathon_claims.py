@@ -72,9 +72,9 @@ def _back():
 
 def _tell(site, account, moved, answer=""):
     """Email a group what it was given: ``(sent, token)``. A new account
-    chooses its password with the link in it."""
+    gets its password with the link in it."""
     new = not account.password_hash
-    token = accounts.new_reset_token(account, hours=accounts.INVITE_HOURS) if new else ""
+    token = accounts.new_link(account, "invite") if new else ""
     return mail.handed(site, account, moved, answer, token), token
 
 
@@ -82,8 +82,8 @@ def _report(account, said, sent, token):
     """Say what was done, and what to pass on when no email went out."""
     flash(f"{said}. An email went to {account.email}" if sent else said, "success")
     if token and not sent:
-        flash("No email went out. Copy the link below and send it to the group", "warning")
-        return redirect(url_for("main.marathon_group", slug=account.slug, link=token))
+        flash("No email went out. Get a link here and send it to the group", "warning")
+        return redirect(url_for("main.marathon_group", slug=account.slug, link=1))
     if not sent:
         flash("No email went out. Let the group know yourself", "warning")
     return _back()

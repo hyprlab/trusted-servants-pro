@@ -75,6 +75,8 @@ class MarathonAccount(Placed, SecondFactor, db.Model):
     session_version = db.Column(db.Integer, nullable=False, default=1)
     reset_token_hash = db.Column(db.String(128), index=True)
     reset_expires_at = db.Column(db.DateTime)
+    # Of the password its link's page showed, until that is typed back.
+    reset_password_hash = db.Column(db.String(255))
     # Whether the group can ask for a new password itself (/account/forgot).
     password_reset_allowed = db.Column(db.Boolean, nullable=False, default=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)

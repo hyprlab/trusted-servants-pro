@@ -13,7 +13,6 @@ html[data-theme="dark"] :is(.mx-account, .mx-joinsec) { --ac-fill: var(--mx-sunk
 .ac-trap { position: absolute; left: -9999px; }
 
 .ac-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
-.ac-grid--3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .ac-wide { grid-column: 1 / -1; }
 .ac-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .ac-field > label, .ac-field > legend, .ac-label { display: block; margin-bottom: 6px; padding: 0; font-weight: 650; }

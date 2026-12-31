@@ -592,7 +592,7 @@ ELEMENTS = [
                 },
                 {
                     "title": "Confirm your email",
-                    "text": "<p>We send you a code to type in. Then you choose a password.</p>",
+                    "text": "<p>We send you a code to type in. Then you get your password.</p>",
                 },
                 {
                     "title": "Post your marathon",

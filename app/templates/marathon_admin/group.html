@@ -23,8 +23,6 @@
 <div class="fe-admin-layout">
   {% include "_frontend_subnav.html" %}
   <div class="fe-admin-main" data-fe-skip-save-bar>
-    {% if password_link %}{% set _link = url_for('marathons.reset_password', token=password_link, _external=True) %}
-    <section class="card" data-no-collapse><div class="card-head"><h2>Link to choose a password</h2></div><p>Send this to {{ account.contact_name or 'the group' }}. It works once, for seven days, and isn't shown again.</p><div class="mxa-link"><code>{{ _link }}</code><button type="button" class="btn btn-sm" data-copy-text="{{ _link }}">{{ icon('copy') }} Copy</button></div></section>{% endif %}
 <section class="card st-studio mxa-studio" data-studio="{{ 'group' if approved else 'group-' ~ account.id }}" data-no-collapse><div class="st-body st-body--split">
     <div class="st-preview"><div class="card-head"><h2>Marathons{% if cards %} <span class="muted">{{ cards|length }}</span>{% endif %}</h2>{% if approved %}<a class="btn btn-sm btn-primary" href="{{ url_for('main.marathon_desk_new_marathon', group=account.id) }}">{{ icon('plus') }} New marathon</a>{% endif %}</div>
       {% if not approved %}<p class="st-na">{{ icon('alert-triangle') }}<span>{{ {'pending': 'This group is waiting for your answer.', 'suspended': 'This group is on hold, so visitors don\'t see its marathons.', 'declined': 'This group was declined.'}[account.status] }} <a href="#status">Open Status</a></span></p>{% endif %}
@@ -44,9 +42,8 @@
 
       <div class="st-panel" data-studio-panel="sign-in" hidden><div class="ds-group st-group-body">
         {% if not account.reach %}<p class="muted small">This group has no email address, so only admins post for it. Add one with Edit sign-in, and it can sign in and take over.</p>
-        {% else %}{{ facts([('Email', account.reach), ('Password', 'Set' if account.password_hash else 'Not chosen yet'), ('Forgot password', 'The group can reset it' if account.password_reset_allowed else 'Only an admin can reset it'), ('Two-factor', 'On' if account.mfa_active() else 'Set up at its next sign-in' if account.mfa_required or mx.require_2fa else 'Off'), ('Last signed in', account.last_login_at.strftime('%B %-d, %Y') if account.last_login_at else 'Never'), ('Locked', 'Too many wrong tries. Unlocks within 15 minutes' if locked else '')]) }}{% endif %}
-        <div class="mxa-actions"><button type="button" class="btn" {{ edit_data(account) }}>{{ icon('shield') }} Edit sign-in</button>{% if account.reach %}<button type="button" class="btn js-pwreset-open" {{ reset_data(account) }}>{{ icon('key') }} {{ 'Reset password' if account.password_hash else 'Set a password' }}</button>
-          {% if account.status in ('approved', 'suspended') %}{{ account_post(account, 'main.marathon_account_password', 'mail', 'Email a link to choose one' if mail_ready else 'Make a link to choose one', cls='btn') }}{% endif %}
+        {% else %}{{ facts([('Email', account.reach), ('Password', 'Set' if account.password_hash else 'None yet'), ('Forgot password', 'The group can reset it' if account.password_reset_allowed else 'Only an admin can reset it'), ('Two-factor', 'On' if account.mfa_active() else 'Set up at its next sign-in' if account.mfa_required or mx.require_2fa else 'Off'), ('Last signed in', account.last_login_at.strftime('%B %-d, %Y') if account.last_login_at else 'Never'), ('Locked', 'Too many wrong tries. Unlocks within 15 minutes' if locked else '')]) }}{% endif %}
+        <div class="mxa-actions"><button type="button" class="btn" {{ edit_data(account) }}>{{ icon('shield') }} Edit sign-in</button>{% if account.reach %}<button type="button" class="btn js-pwreset-open" {{ reset_data(account) }}>{{ icon('key') }} {{ 'Reset password' if account.password_hash else 'Send password link' }}</button>
           {% if locked %}{{ account_post(account, 'main.marathon_account_unlock', 'unlock', 'Unlock', cls='btn') }}{% endif %}{% endif %}</div></div>
         {% if approved %}<div class="ds-group st-group-body">{{ title('user', 'Its account') }}<p class="muted small">Opens the website signed in as this group, to see and do what it can.</p><div class="mxa-actions">{{ account_post(account, 'main.marathon_account_open', 'user', 'Work in its account', cls='btn') }}</div></div>{% endif %}</div>
 
@@ -58,13 +55,15 @@
         {% if account.signup_note %}<div class="st-field"><span>Their message</span><p class="mxa-lines">{{ account.signup_note }}</p></div>{% endif %}
         {% set asked = account.claims|selectattr('status', 'equalto', 'pending')|list %}{% if asked %}<p>Claims {% for claim in asked %}<b>{{ claim.marathon.title }}</b>{{ ', ' if not loop.last }}{% endfor %}. <a href="{{ url_for('main.marathon_claims') }}">Answer under Claims</a>, which also answers this group.</p>{% endif %}
         {% call answers() %}{{ answer('approved', 'Approve', 'btn-primary') }}{% if account.status == 'pending' %}{{ answer('declined', 'Decline') }}{% endif %}{% endcall %}
-        {% if account.status == 'pending' and account.reach and not account.password_hash %}<p class="muted small">Approving {{ 'emails' if mail_ready else 'makes' }} a link to choose a password.</p>{% endif %}{% endif %}</div>
+        {% if account.status == 'pending' and account.reach and not account.password_hash %}<p class="muted small">Approving {{ 'emails' if mail_ready else 'makes' }} a link for its password.</p>{% endif %}{% endif %}</div>
         <div class="ds-group st-group-body">{{ title('trash', 'Delete') }}<p class="muted small">Its marathons, schedules and artwork are deleted too.</p><div class="mxa-actions">{{ account_post(account, 'main.marathon_account_delete', 'trash', 'Delete the group', cls='btn btn-danger', ask=DELETE_ASK) }}</div></div></div>
     </div></div></section>
   </div></div>
 {% include "marathon_admin/_account_dialogs.html" %}
 {% include "marathon_admin/_move.html" %}
 <script src="{{ url_for('static', filename='js/fe_studio.js', v=app_build_id) }}"></script>
+{% if get_link and account.reach %}{# No email went out: the pane that makes the link opens. #}
+<script>document.addEventListener('DOMContentLoaded', () => document.querySelector('.js-pwreset-open').click());</script>{% endif %}
 {% if problems %}<script>
 // Open the part with the first note on what to change.
 document.addEventListener('DOMContentLoaded', () => {

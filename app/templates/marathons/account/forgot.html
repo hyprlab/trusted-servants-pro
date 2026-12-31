@@ -1,9 +1,9 @@
 {% extends "marathons/account/door.html" %}
 {% block page_title %}Forgot password{% endblock %}
 {% block words %}
-{% if not can_mail %}<h1>Forgot your password?</h1><p class="mx-lead">This site can't send email yet, so we have to help you by hand.{% if mx.contact_email %} Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a> and we'll send you a link.{% else %} Ask the person who runs this site for a link to choose a new one.{% endif %}</p>
-{% elif sent %}<h1>Check your email</h1><p class="mx-lead">If that address has an account, a link to choose a new password is on its way. It works for two hours.</p>
-{% else %}<h1>Forgot your password?</h1><p class="mx-lead">Enter your email and we'll send you a link to choose a new one.</p>{% endif %}
+{% if not can_mail %}<h1>Forgot your password?</h1><p class="mx-lead">This site can't send email yet, so we have to help you by hand.{% if mx.contact_email %} Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a> and we'll send you a link.{% else %} Ask the person who runs this site for a link.{% endif %}</p>
+{% elif sent %}<h1>Check your email</h1><p class="mx-lead">If that address has an account, a link for a new password is on its way. It works for {{ valid_for }}.</p>
+{% else %}<h1>Forgot your password?</h1><p class="mx-lead">Enter your email and we'll send you a link for a new one.</p>{% endif %}
 <p class="ac-door-more"><a href="{{ url_for('marathons.sign_in') }}">Back to sign in</a></p>{% endblock %}
 {% block door %}{% if can_mail and not sent %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="ac-field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required autofocus></div>

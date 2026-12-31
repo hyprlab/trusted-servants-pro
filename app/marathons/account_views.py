@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""A fellowship's own account: signing in, choosing a password, the list of
+"""A fellowship's own account: signing in, getting a password, the list of
 its marathons and its profile. Signing up is in joining.py, the marathon
 editor in editor.py."""
 
-from flask import flash, redirect, request, session, url_for
+from flask import flash, make_response, redirect, request, session, url_for
 
+from ..auth.password_links import valid_for
 from ..models import SiteSetting, db
 from . import (
     accounts,
@@ -88,24 +89,34 @@ def forgot_password():
         account = accounts.by_email(email)
         # One that waits for approval gets its first link with the answer.
         if account and account.password_reset_allowed and (account.password_hash or account.is_approved):
-            mail.reset(site, account, accounts.new_reset_token(account))
-    return page("forgot", sent=True, can_mail=site.mail_ready())
+            mail.password_link(site, account, "forgot", accounts.new_link(account, "forgot"))
+    return page("forgot", sent=True, can_mail=site.mail_ready(), valid_for=valid_for("forgot"))
+
+
+def _password_page(account, status=200, **more):
+    """It may hold a password: kept out of every cache, and its address,
+    which is the link, out of requests to other sites."""
+    response = make_response(page("reset", account=account, **more), status)
+    response.headers.update({"Cache-Control": "no-store", "Referrer-Policy": "same-origin"})
+    return response
 
 
 @bp.route("/account/password/<token>", methods=["GET", "POST"])
 def reset_password(token):
-    account = accounts.by_reset_token(token)
+    """What a password link opens: a word about it, then a generated password
+    to save, which the group has once it is typed back. Opening it changes
+    nothing, so mail scanners that follow links do no harm."""
+    account = accounts.by_link(token)
     if account is None:
-        return page("reset", account=None, error=""), 404
-    error = ""
-    if request.method == "POST":
-        error = accounts.password_problem(request.form.get("password"), account.email)
-        if not error:
-            accounts.set_password(account, request.form["password"])
-            db.session.commit()
-            accounts.clear_tries(account.email, "mx_user")
+        return _password_page(None, 404)
+    if request.method == "GET":
+        return _password_page(account)
+    typed, error = request.form.get("password"), ""
+    if typed is not None:
+        if accounts.take_password(account, typed):
             return second_factor.carry_on(account)
-    return page("reset", account=account, error=error)
+        error = "That wasn't the password shown. Here is a new one."
+    return _password_page(account, password=accounts.offer_password(account), error=error)
 
 
 # ———— The account ————
@@ -178,37 +189,36 @@ def account_profile():
     return page("profile", account=account, values=values, problems=problems, look=SITE_LOOK, **lists)
 
 
-def _sign_in_change(account, form):
-    """Change the email or password; returns what is wrong, or ""."""
-    if not accounts.opened_by_admin() and not accounts.check_password(account, form.get("current")):
-        return "Your current password isn't right."
-    email = accounts.clean_email(form.get("email"))
+def _email_change(account, value):
+    """Change the email it signs in with; returns what is wrong, or ""."""
+    email = accounts.clean_email(value)
     if not accounts.valid_email(email):
         return "That email address doesn't look right."
     other = accounts.by_email(email)
     if other is not None and other.id != account.id:
         return "Another account uses that email address."
-    if form.get("password"):
-        weak = accounts.password_problem(form["password"], email)
-        if weak:
-            return weak
-        accounts.set_password(account, form["password"])
-    account.email = email
+    if email != account.email:
+        account.email = email
+        accounts.cancel_link(account)  # it went to the old address
+        db.session.commit()
     return ""
 
 
 @bp.route("/account/sign-in-details", methods=["POST"])
 @approved
 def account_sign_in_details():
+    """Another email address, or a new password. An admin working in the
+    account needs no password, and makes a link for one in TS Pro admin."""
     account, by_admin = accounts.current(), accounts.opened_by_admin()
-    problem = "" if not accounts.limited("mx_user", account.email) else "Too many tries. Wait 15 minutes."
-    problem = problem or _sign_in_change(account, request.form)
-    if problem:
-        db.session.rollback()
+    to_profile, problem = url_for("marathons.account_profile"), ""
+    if accounts.limited("mx_user", account.email):
+        problem = "Too many tries. Wait 15 minutes."
+    elif not by_admin and not accounts.check_password(account, request.form.get("current")):
         accounts.count_try(mx_user=account.email)
-        flash(problem, "danger")
-    else:
-        db.session.commit()
-        accounts.sign_in(account, by_admin=by_admin)  # the change signed this browser out too
-        flash("Your sign-in details are changed.", "success")
-    return redirect(url_for("marathons.account_profile") + "#sign-in")
+        problem = "Your current password isn't right."
+    elif request.form.get("action") == "password" and not by_admin:
+        session["mx_next"] = to_profile
+        return redirect(url_for("marathons.reset_password", token=accounts.new_link(account, "forgot")))
+    problem = problem or _email_change(account, request.form.get("email"))
+    flash(problem or "Your email address is changed.", "danger" if problem else "success")
+    return redirect(to_profile + "#sign-in")

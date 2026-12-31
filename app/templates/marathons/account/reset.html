@@ -1,10 +1,23 @@
+{#- What a password link opens (account_views.py): a word about it, then the
+    generated password, then the field to type it back in. The last two are one
+    page, and password.js shows one at a time. -#}
 {% extends "marathons/account/door.html" %}
-{% block page_title %}Choose a password{% endblock %}
-{% block words %}
-{% if not account %}<h1>This link no longer works</h1><p class="mx-lead">It was used already, or it is too old.</p><a class="mx-btn mx-btn--accent mx-btn--big" href="{{ url_for('marathons.forgot_password') }}">Get a new link</a>
-{% else %}<h1>Choose a password</h1><p class="mx-lead">For {{ account.group_name }}. You sign in with {{ account.email }}.</p>{% endif %}{% endblock %}
-{% block door %}{% if account %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  {% if error %}<p class="mx-note ac-bad" role="alert">{{ error }}</p>{% endif %}
-  <input type="hidden" name="username" value="{{ account.email }}" autocomplete="username">
-  <div class="ac-field"><label for="password">New password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required autofocus><p class="ac-help">At least 10 characters. A few unrelated words work well.</p></div>
-  <div class="ac-door-end"><button class="mx-btn mx-btn--brand mx-btn--big">Save and sign in</button></div></form>{% endif %}{% endblock %}
+{% from "marathons/account/_fields.html" import token with context %}
+{% set heading = 'This link no longer works' if not account else 'Save your new password' if password else 'Get your new password' if account.password_hash else 'Get your password' %}
+{% block page_title %}{{ heading }}{% endblock %}
+{% block words %}<h1>{{ heading }}</h1>
+{% if not account %}<p class="mx-lead">It was used already, or it is too old.</p><a class="mx-btn mx-btn--accent mx-btn--big" href="{{ url_for('marathons.forgot_password') }}">Get a new link</a>
+{% elif not password %}<p class="mx-lead">{{ account.email }}</p><form method="post">{{ token() }}<button class="mx-btn mx-btn--accent mx-btn--big" autofocus>Show my password</button></form>{% endif %}{% endblock %}
+{% block door %}{% if password %}{% if error %}<p class="mx-note ac-bad" role="alert">{{ error }}</p>{% endif %}
+<div data-new-password="{{ password }}">
+  <div class="ac-form" data-step="save"><code class="ac-new-password">{{ password }}</code>
+    <div class="ac-tools"><button type="button" class="mx-btn mx-btn--quiet" data-mx-copy="{{ password }}">{{ icon('copy') }}Copy</button><form method="post">{{ token() }}<button class="mx-btn mx-btn--quiet">{{ icon('refresh') }}Another one</button></form></div>
+    <p class="ac-help">Save it in your password manager, or write it down and keep it somewhere safe. Capital letters and hyphens count. It is shown only here: it won't be emailed, and nobody else can look it up.</p>
+    <button type="button" class="mx-btn mx-btn--brand mx-btn--big" data-saved hidden>I've saved it</button></div>
+  <form class="ac-form" method="post" data-step="check">{{ token() }}
+    {# For password managers, which save it under this name. #}
+    <input class="mx-sr" type="text" name="username" value="{{ account.email }}" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+    <div class="ac-field"><label for="password">Type or paste it to finish</label><input id="password" name="password" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" required></div>
+    <label class="ac-check"><input type="checkbox" data-show><span>Show what I type</span></label>
+    <div class="ac-door-end"><button class="mx-btn mx-btn--brand mx-btn--big">Set password and sign in</button><button type="button" class="mx-link" data-back hidden>Show the password again</button></div></form></div>
+<script src="{{ url_for('static', filename='marathons/js/password.js', v=app_build_id) }}" type="module"></script>{% endif %}{% endblock %}

@@ -79,6 +79,7 @@ def _groups(add):
     add("marathon_account", "meets_online", "BOOLEAN NOT NULL DEFAULT 1")
     add("marathon_account", "meets_in_person", "BOOLEAN NOT NULL DEFAULT 0")
     add("marathon_account", "password_reset_allowed", "BOOLEAN NOT NULL DEFAULT 1")
+    add("marathon_account", "reset_password_hash", "VARCHAR(255)")
     add("marathon_account", "mfa_required", "BOOLEAN NOT NULL DEFAULT 0")
     add("marathon_account", "mfa_enabled", "BOOLEAN NOT NULL DEFAULT 0")
     add("marathon_account", "mfa_secret_enc", "BLOB")

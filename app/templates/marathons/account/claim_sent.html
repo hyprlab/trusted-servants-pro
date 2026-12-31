@@ -2,6 +2,6 @@
 {% extends "marathons/account/door.html" %}
 {% block page_title %}Claim sent{% endblock %}
 {% block words %}<h1>Your claim is in</h1>
-<p class="mx-lead">We'll confirm that {{ marathon.title }} is yours. Then you'll get an email with a link to choose your password.</p>
+<p class="mx-lead">We'll confirm that {{ marathon.title }} is yours. Then you'll get an email with a link for your password.</p>
 {% if mx.contact_email %}<p class="ac-door-more">Questions? Write to <a href="mailto:{{ mx.contact_email }}">{{ mx.contact_email }}</a>.</p>{% endif %}
 <a class="mx-btn mx-btn--accent mx-btn--big" href="{{ url_for('marathons.marathon_page', slug=marathon.slug) }}">Back to the marathon</a>{% endblock %}
