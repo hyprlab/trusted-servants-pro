@@ -6,6 +6,12 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Added
+
+- **Reset two-factor** in Settings > Your Access, for every role: after the password, `mfa_begin` holds a replacement secret under its own session key (`setup_secret.REPLACEMENT`), and the old authenticator and recovery codes work until `mfa_enable` has confirmed the new one. Admins had no way to change theirs.
+- **Reset two-factor** in a user's menu (`auth.users_reset_mfa`), which drops the authenticator and recovery codes but keeps two-factor required, so the setup page comes at their next sign-in. It works for other admins; for yourself, use Your Access.
+- `DOCUMENTATION.md` has a section on two-factor sign-in, with what the only admin can do when locked out.
+
 ## [6.19.1] — 2026-12-31
 
 ### Fixed

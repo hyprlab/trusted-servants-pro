@@ -154,14 +154,19 @@
 
     // — Begin enrolment: fetch QR + secret —
     const beginBtn = $('.mfa-begin-btn');
+    async function begin(data){
+      const r = await post(card.dataset.beginUrl, data);
+      $('.mfa-qr').src = r.qr;
+      $('.mfa-secret').textContent = r.secret;
+      $('.mfa-code-input').value = '';
+      clearErr($('.mfa-setup .mfa-error'));
+      $('.mfa-setup').hidden = false;
+      beginBtn.hidden = true;
+    }
     if (beginBtn) beginBtn.addEventListener('click', async () => {
       beginBtn.disabled = true;
       try {
-        const r = await post(card.dataset.beginUrl);
-        $('.mfa-qr').src = r.qr;
-        $('.mfa-secret').textContent = r.secret;
-        $('.mfa-setup').hidden = false;
-        beginBtn.hidden = true;
+        await begin();
         $('.mfa-code-input').focus();
       } catch (e) { toast(e.message, 'danger'); beginBtn.disabled = false; }
     });
@@ -177,10 +182,11 @@
       enableBtn.disabled = true;
       try {
         const r = await post(card.dataset.enableUrl, { code });
+        const replaced = card.dataset.mfaEnabled === '1';
         flipToEnabled();
         showRecovery(r.recovery_codes);
         refreshUsersTab();
-        toast('Two-factor authentication enabled', 'success');
+        toast(replaced ? 'New authenticator set up' : 'Two-factor authentication enabled', 'success');
       } catch (e) { showErr(err, e.message); }
       enableBtn.disabled = false;
     });
@@ -194,9 +200,11 @@
       $('.mfa-code-input').value = '';
       clearErr($('.mfa-setup .mfa-error'));
       beginBtn.hidden = false; beginBtn.disabled = false;
+      // Replacing one: the old authenticator is still in use.
+      if (card.dataset.mfaEnabled === '1') { $('.mfa-off').hidden = true; $('.mfa-on').hidden = false; }
     });
 
-    // — Password-gated manage actions (disable / regenerate) —
+    // — Password-gated manage actions (disable / regenerate / replace) —
     const pwPanel = $('.mfa-pw-confirm');
     // The action buttons live in two places: .mfa-manage-actions (enrolled
     // state) and .mfa-off-actions (setup-pending state). Hide whichever are
@@ -224,6 +232,7 @@
       b.addEventListener('click', () => openPw('disable', 'Confirm your password to turn two-factor off:')));
     const regenBtn = $('.mfa-regen-btn');
     if (regenBtn) regenBtn.addEventListener('click', () => openPw('regen', 'Confirm your password to generate new recovery codes:'));
+    $('.mfa-replace-btn').addEventListener('click', () => openPw('replace', 'Confirm your password to set up a new authenticator. The old one works until the new one does:'));
     $('.mfa-pw-cancel').addEventListener('click', closePw);
     $('.mfa-pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('.mfa-pw-go').click(); } });
     $('.mfa-pw-go').addEventListener('click', async () => {
@@ -250,6 +259,12 @@
           $('.mfa-setup').hidden = true;
           refreshUsersTab();
           toast('Two-factor authentication disabled', 'success');
+        } else if (action === 'replace') {
+          await begin({ password });
+          closePw();
+          $('.mfa-on').hidden = true;
+          $('.mfa-off').hidden = false;
+          $('.mfa-code-input').focus();
         } else {
           const r = await post(card.dataset.regenUrl, { password });
           closePw();

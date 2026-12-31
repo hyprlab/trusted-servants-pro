@@ -117,6 +117,29 @@ back once, and are signed in. Nobody else sees it.
 The exception is the first admin, whose password comes from the installation and
 is replaced in the setup wizard.
 
+## Two-factor sign-in
+
+Admins must have it; for anyone else an admin can require it, and everyone can
+turn it on for themselves in **Settings → Your Access**.
+
+- **New phone or app:** choose **Reset two-factor** in **Settings → Your
+  Access**, confirm your password, scan the new code and type what the app
+  shows. The old authenticator works until then. You get new recovery codes,
+  and the old ones stop working.
+- **Lost authenticator:** sign in with a recovery code, then do the same.
+- **No recovery codes either:** another admin opens **Settings → Users** and
+  chooses **Reset two-factor** in your menu. You sign in with your password and
+  set it up again. Before resetting someone, make sure it is them asking: until
+  they have set it up, the password alone gets into the account. Where they are
+  still signed in, they stay signed in.
+- **The only admin, locked out:** on the server, with your own email address:
+
+  ```sh
+  docker exec tspro python -c "import sqlite3, sys; c = sqlite3.connect('/data/tsp.db'); n = c.execute('UPDATE user SET mfa_enabled = 0, mfa_secret_enc = NULL, mfa_recovery_codes_json = NULL WHERE lower(email) = lower(?)', sys.argv[1:]).rowcount; c.commit(); print(n, 'account reset')" you@example.org
+  ```
+
+  Then sign in with your password.
+
 ## Agent access (MCP)
 
 TS Pro has a built-in [MCP](https://modelcontextprotocol.io) server, so an AI agent such as Claude Code can change the public website. It is off until an admin turns it on under **Fellowship website → Agent access**, which also makes and revokes tokens and lists every change agents made.

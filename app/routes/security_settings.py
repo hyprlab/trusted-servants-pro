@@ -109,13 +109,20 @@ def turnstile_save():
 # --- Multi-factor authentication (TOTP) -------------------------------------
 # Self-enrolment for the signed-in admin. Three steps:
 #   begin  → mint a provisional secret (held in the session, not the DB) and
-#            return the QR + manual key for the authenticator app.
+#            return the QR + manual key for the authenticator app. To replace
+#            the authenticator of an account that has one, it takes the
+#            password first; the old one works until the new one is confirmed.
 #   enable → confirm the app is producing valid codes, then persist the
 #            encrypted secret + freshly minted recovery codes.
 #   disable / regen-recovery → re-authenticate with the account password
 #            before mutating an already-active second factor.
 # All four are admin-only and operate strictly on current_user — an admin
 # can never read or change another account's MFA here.
+
+
+def _setup_key():
+    """Which secret in the session is this account's to confirm."""
+    return setup_secret.REPLACEMENT if current_user.mfa_enabled else setup_secret.SETTINGS
 
 
 def _mfa_issuer():
@@ -132,8 +139,10 @@ def mfa_begin():
     confirms it — abandoning setup never touches the stored credential."""
     from .. import totp
 
+    if current_user.mfa_enabled and not current_user.check_password(request.form.get("password")):
+        return jsonify(ok=False, error="Password incorrect."), 400
     secret = totp.generate_secret()
-    setup_secret.hold(setup_secret.SETTINGS, secret)
+    setup_secret.hold(_setup_key(), secret)
     uri = totp.provisioning_uri(secret, current_user.email, _mfa_issuer())
     return jsonify(ok=True, secret=secret, otpauth_uri=uri, qr=totp.qr_data_uri(uri))
 
@@ -146,21 +155,24 @@ def mfa_enable():
     once — only their hashes are stored)."""
     from .. import totp
 
-    if current_user.mfa_enabled:
-        return jsonify(ok=False, error="Two-factor authentication is already enabled."), 400
-    secret = setup_secret.held(setup_secret.SETTINGS)
+    key = _setup_key()
+    secret = setup_secret.held(key)
     if not secret:
         return jsonify(ok=False, error="Setup expired — start again."), 400
     code = (request.form.get("code") or "").strip()
     if not totp.verify(secret, code):
         return jsonify(ok=False, error="That code didn't match. Check the app and try again."), 400
     user = db.session.get(User, current_user.id)
+    replaced = user.mfa_enabled
     recovery = user.enroll_mfa(secret)
     db.session.commit()
-    setup_secret.drop(setup_secret.SETTINGS)
+    setup_secret.drop(key)
     from .. import activity
 
-    activity.log("mfa.enable", user=user, summary="Enabled two-factor authentication")
+    if replaced:
+        activity.log("mfa.replace", user=user, summary="Set up a new authenticator for two-factor sign-in")
+    else:
+        activity.log("mfa.enable", user=user, summary="Enabled two-factor authentication")
     return jsonify(ok=True, recovery_codes=recovery)
 
 

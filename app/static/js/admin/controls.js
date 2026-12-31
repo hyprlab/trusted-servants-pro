@@ -101,7 +101,7 @@
 // button that otherLabel names; tone "neutral" is for
 // a question that isn't a deletion. A form carrying
 // data-confirm="<message>" asks first and submits only once confirmed
-// (data-confirm-title / data-confirm-label set the heading and button).
+// (data-confirm-title / -label / -tone set the heading, button and tone).
 (function () {
   const modal = document.getElementById("tsp-confirm");
   if (!modal) return;
@@ -160,6 +160,7 @@
       title: f.dataset.confirmTitle,
       message: f.dataset.confirm,
       confirmLabel: f.dataset.confirmLabel,
+      tone: f.dataset.confirmTone,
     }).then(yes => {
       if (!yes) return;
       f._tspConfirmed = true;

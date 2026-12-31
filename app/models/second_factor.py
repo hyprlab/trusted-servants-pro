@@ -51,7 +51,12 @@ class SecondFactor:
 
     def clear_mfa(self):
         """Turn two-factor off: requirement, enrolment, secret and codes."""
+        self.forget_authenticator()
         self.mfa_required = False
+
+    def forget_authenticator(self):
+        """Drop the enrolment, secret and codes. An account that must use
+        two-factor sets it up again at its next sign-in."""
         self.mfa_enabled = False
         self.mfa_secret_enc = None
         self.mfa_recovery_codes_json = None

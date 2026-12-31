@@ -92,6 +92,7 @@
               asked for a code from your authenticator each time you sign in.
             </p>
             <div class="mfa-manage-actions">
+              <button type="button" class="btn mfa-replace-btn">Reset two-factor</button>
               <button type="button" class="btn mfa-regen-btn">Regenerate recovery codes</button>
               {% if not current_user.is_admin() %}
               <button type="button" class="btn btn-danger mfa-disable-btn">Disable two-factor</button>
@@ -99,7 +100,7 @@
             </div>
           </div>
 
-          {# Shared re-auth gate. JS sets data-action to 'disable' or 'regen'
+          {# Shared re-auth gate. JS sets data-action to 'disable', 'regen' or 'replace'
              before revealing it; works from either the off or on state. #}
           <div class="mfa-pw-confirm" hidden data-action="">
             <label class="mfa-pw-label"><span class="mfa-pw-prompt"></span>

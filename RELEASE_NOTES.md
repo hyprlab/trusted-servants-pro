@@ -9,6 +9,11 @@ widget.
 
 ## Unreleased
 
+New features:
+
+- Reset two-factor in Your Access, to move to a new phone or authenticator
+- Admins can reset two-factor for someone who lost their authenticator, other admins included
+
 ## 6.19.1 — 2026-12-31 (latest)
 
 Fixes:
