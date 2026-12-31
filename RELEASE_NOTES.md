@@ -9,6 +9,8 @@ widget.
 
 ## Unreleased
 
+## 6.19.0 — 2026-12-31 (latest)
+
 New features:
 
 - One editor for everything written in Markdown: the text looks finished while you write it, with the Markdown shown only where you type
@@ -26,7 +28,7 @@ Fixes:
 - Two-factor sign-in: a sign-in left open on the setup page could get in without a code
 - Two-factor sign-in: the key being set up was readable in the browser's cookie
 
-## 6.18.0 — 2026-12-31 (latest)
+## 6.18.0 — 2026-12-31
 
 New features:
 
