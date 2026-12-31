@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.14.0-marathon.1] — 2026-12-30
+
 ### Added
 
 - "Generate and assign" in a group's Reset password, from TS Pro: a generated password the group has at once, shown to the admin for a group that can't open a link (`accounts.assign_password`). It ends the old password, its link and its sessions, and clears a lockout.
