@@ -13,6 +13,7 @@ from .runbook_records import add_page, by_name, payments, save_page
 COLUMNS = {
     "name": lambda p: p.name.lower(),
     "holder": lambda p: p.holder.lower(),
+    "expires": lambda p: p.due_on,
     "services": lambda p: p.pays_for.lower(),
 }
 
@@ -21,7 +22,7 @@ COLUMNS = {
 @runbook_required
 def runbook_payments():
     q = request.args.get("q", "").strip()
-    fields = ("name", "label", "holder", "handle", "billing_address", "notes", "pays_for")
+    fields = ("name", "label", "holder", "handle", "address", "notes", "pays_for")
     rows, sort = in_order(matching(payments(), q, *fields), COLUMNS, "name")
     return render("payments", "payments", rows=rows, q=q, sort=sort)
 

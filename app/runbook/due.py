@@ -4,11 +4,11 @@ procedures nobody has checked for a while, and what someone who has left still
 has: passwords and a TS Pro account."""
 
 import calendar
-from datetime import timedelta
+from datetime import date, timedelta
 
 from flask import url_for
 
-from ..models import RunbookAccount, RunbookPage, RunbookPerson, RunbookService, User, db
+from ..models import RunbookAccount, RunbookPage, RunbookPayment, RunbookPerson, RunbookService, User, db
 from ..timezone import now_in
 
 OLD_PASSWORD_DAYS = 365
@@ -22,6 +22,10 @@ def add_months(day, months):
     """The same day some months later, or the last of a shorter month."""
     year, month = divmod(day.year * 12 + day.month - 1 + months, 12)
     return day.replace(year=year, month=month + 1, day=min(day.day, calendar.monthrange(year, month + 1)[1]))
+
+
+def month_end(year, month):
+    return date(year, month, calendar.monthrange(year, month)[1])
 
 
 def in_days(day, now):
@@ -74,6 +78,24 @@ def renew(service, now):
         service.is_done = True
     else:
         service.due_on = _next(service, now)
+
+
+# ———— Cards ————
+
+
+def expires_soon(card, now):
+    """Whether it is time to ask for a new one, unless its reminder is off."""
+    return bool(card.due_on and card.remind_days) and now >= card.due_on - timedelta(days=card.remind_days)
+
+
+def expires(card, now):
+    """ "expires in 12 days", or "expired yesterday"."""
+    return f"{'expired' if card.due_on < now else 'expires'} {in_days(card.due_on, now)}"
+
+
+def expiring_cards(now):
+    cards = RunbookPayment.query.filter(RunbookPayment.due_on.isnot(None)).order_by(RunbookPayment.due_on)
+    return [c for c in cards if expires_soon(c, now)]
 
 
 # ———— Procedures and accounts ————
@@ -139,6 +161,13 @@ def _service(r, now):
     return _item("renewal", r, "calendar-clock", said, detail, service_url(r), r.due_on)
 
 
+def _card(card, now):
+    said = f"{card.name} {expires(card, now)}"
+    detail = f"Pays for {', '.join(s.name for s in card.services)}" if card.services else card.holder
+    url = url_for("main.runbook_payment", payment_id=card.id)
+    return _item("card", card, "credit-card", said, detail, url, card.due_on)
+
+
 def _account(account):
     gone = left(account)
     names = ", ".join(p.name for p in gone)
@@ -167,6 +196,7 @@ def to_do(site):
     now = today(site)
     return [
         *(_service(r, now) for r in due_services(now)),
+        *(_card(c, now) for c in expiring_cards(now)),
         *(_account(a) for a in RunbookAccount.query.order_by(RunbookAccount.name) if left(a)),
         *(_user(*pair) for pair in still_users()),
         *(_page(p) for p in RunbookPage.query.order_by(RunbookPage.title) if is_stale(p, now)),

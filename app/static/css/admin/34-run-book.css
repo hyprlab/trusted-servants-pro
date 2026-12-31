@@ -27,7 +27,8 @@
 .rb-2fa:not(:has(input:checked)) + label { display: none; }
 /* The fields of a card, or of a payment app. */
 .rb-pay:not([hidden]) { display: grid; gap: inherit; min-width: 0; margin: 0; padding: 0; border: 0; }
-.rb-lines { white-space: pre-line; }
+.rb-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: end; }
+.fb-tbl .rb-lines { white-space: pre-line; }
 .rb-changes.rb-pays > li { padding: var(--gap-lg) 0; }
 /* The accounts of a person, or the people of an account: one under another
    with a line between them. */

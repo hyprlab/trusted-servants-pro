@@ -221,7 +221,13 @@ class RunbookPayment(db.Model):
     last4 = db.Column(db.String(4), nullable=False, default="")
     holder = db.Column(db.String(160), nullable=False, default="")  # the name on it
     handle = db.Column(db.String(255), nullable=False, default="")  # an app's email, phone or username
-    billing_address = db.Column(db.String(500), nullable=False, default="")
+    billing_address = db.Column(db.String(500), nullable=False, default="")  # the street
+    billing_city = db.Column(db.String(120), nullable=False, default="")
+    billing_state = db.Column(db.String(80), nullable=False, default="")
+    billing_zip = db.Column(db.String(20), nullable=False, default="")
+    due_on = db.Column("expires_on", db.Date)  # the last day of the month on the card
+    remind_days = db.Column(db.Integer, nullable=False, default=30)  # 0: off
+    reminded_on = db.Column(db.Date)  # the last email about it (runbook/reminders.py)
     notes = db.Column(db.Text, nullable=False, default="")
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     services = db.relationship("RunbookService", back_populates="payment", order_by="RunbookService.due_on")
@@ -241,6 +247,19 @@ class RunbookPayment(db.Model):
             return f"{'Card' if self.kind == 'card' else self.label} ending in {self.last4}"
         whose = self.handle or self.holder
         return f"{self.label}, {whose}" if whose else self.label
+
+    @property
+    def expires(self):
+        """The date as it is on the card."""
+        return f"{self.due_on:%m/%y}" if self.due_on else ""
+
+    @property
+    def address(self):
+        """The billing address, the way it is written on an envelope."""
+        town = " ".join(filter(None, [self.billing_state, self.billing_zip]))
+        return "\n".join(
+            filter(None, [self.billing_address, ", ".join(filter(None, [self.billing_city, town]))])
+        )
 
     @property
     def pays_for(self):

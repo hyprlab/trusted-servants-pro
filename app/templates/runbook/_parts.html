@@ -38,6 +38,9 @@
 {#- When a service renews, standing out once it is time. -#}
 {% macro when(r, due, now) %}{% if r.is_done %}<span class="muted">Done {{ day(r.renewed_on) }}</span>{% elif due.is_due(r, now) %}<span class="post-chip {{ 'post-chip-danger' if r.due_on < now else 'post-chip-warning' }}">{{ day(r.due_on) }}, {{ due.in_days(r.due_on, now) }}</span>{% else %}{{ day(due.renews_on(r, now)) }}{% endif %}{% endmacro %}
 
+{#- When a card expires, standing out once it is time to replace it. -#}
+{% macro expires(p, due, now) %}{% if p.due_on and (p.due_on < now or due.expires_soon(p, now)) %}<span class="post-chip {{ 'post-chip-danger' if p.due_on < now else 'post-chip-warning' }}">{{ p.expires }}, {{ due.in_days(p.due_on, now) }}</span>{% else %}{{ p.expires }}{% endif %}{% endmacro %}
+
 {#- Whether there is anything to mark: with reminders off, one that repeats
     goes on to its next date by itself (due.renews_on). -#}
 {% macro can_renew(r) %}{% if not r.is_done and (r.remind_days or not r.every_months) %}1{% endif %}{% endmacro %}

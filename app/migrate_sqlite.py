@@ -431,6 +431,15 @@ def _recovery_contact_and_nav_link_columns(add):
 def _runbook_columns(conn, add, newly_added):
     add("runbook_people", "keeps_user", "BOOLEAN NOT NULL DEFAULT 0")
     add("runbook_renewal", "payment_id", "INTEGER REFERENCES runbook_payment(id) ON DELETE SET NULL")
+    for col, ddl in (
+        ("billing_city", "VARCHAR(120) NOT NULL DEFAULT ''"),
+        ("billing_state", "VARCHAR(80) NOT NULL DEFAULT ''"),
+        ("billing_zip", "VARCHAR(20) NOT NULL DEFAULT ''"),
+        ("expires_on", "DATE"),
+        ("remind_days", "INTEGER NOT NULL DEFAULT 30"),
+        ("reminded_on", "DATE"),
+    ):
+        add("runbook_payment", col, ddl)
     add("runbook_account", "has_two_factor", "BOOLEAN NOT NULL DEFAULT 0")
     if ("runbook_account", "has_two_factor") in newly_added:
         conn.execute(text("UPDATE runbook_account SET has_two_factor = 1 WHERE second_factor != ''"))

@@ -13,6 +13,7 @@ New features:
 
 - Reset password: generate and assign a password for someone who can't open a link
 - Run Book: Payment methods, assigned to the services they pay for
+- Run Book: reminder before a card expires
 - Run Book: switch for whether an account has two-factor authentication
 - Run Book: Off option for the reminder of a service
 - Login Screen: use an image as the background, uploaded or from the File Browser

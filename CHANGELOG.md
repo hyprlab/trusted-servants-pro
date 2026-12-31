@@ -8,7 +8,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ### Added
 
-- Run Book > Payment methods (`runbook_payment`, `routes/runbook_payments.py`): a card with its type, last four digits, name and billing address, or a PayPal, Venmo, Cash App or Zelle account. A service has one under Paid with, and the page of a payment method ticks the services it pays for. They are in the search and in the offline copy too.
+- Run Book > Payment methods (`runbook_payment`, `routes/runbook_payments.py`): a card with its type, last four digits, expiration date, name and billing address, or a PayPal, Venmo, Cash App or Zelle account. A service has one under Paid with, and the page of a payment method ticks the services it pays for. They are in the search and in the offline copy too.
+- A card that expires is in Needs attention, notifications and the renewals email, as many days ahead as its Remind says (`due.expires_soon`).
 - A Run Book account has a switch for two-factor authentication (`runbook_account.has_two_factor`), and asks where the codes go when it is on. It starts on where that was filled in. Turning it off clears the answer.
 - Remind has an Off choice for a service of the Run Book: no email, notification or Needs attention. One that repeats goes on to its next date by itself (`due.renews_on`).
 - The Run Book asks before it saves the whole number of a card or its security code, as it does for a password.

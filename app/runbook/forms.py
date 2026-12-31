@@ -6,7 +6,7 @@ import re
 from datetime import date
 
 from ..models import RunbookAccount, RunbookPayment, RunbookPerson, RunbookService, db
-from . import known, secrets
+from . import due, known, secrets
 
 
 class Refused(ValueError):
@@ -160,6 +160,15 @@ def person(row, form):
     row.accounts = _ticked(RunbookAccount, form, "account")
 
 
+def _expires(form):
+    """The month on a card, such as 09/28, as its last day."""
+    raw = text(form, "expires", 10)
+    found = re.fullmatch(r"(0?[1-9]|1[0-2]) ?[/-]? ?(?:20)?([0-9]{2})", raw)
+    if raw and not found:
+        raise Refused("Enter the expiration date as it is on the card, such as 09/28.")
+    return due.month_end(2000 + int(found[2]), int(found[1])) if found else None
+
+
 def payment(row, form):
     """What services are paid with. A card has its last four digits and a
     billing address, a payment app who to look for there."""
@@ -170,7 +179,10 @@ def payment(row, form):
     row.last4 = text(form, "last4", 20) if row.is_card else ""
     if row.last4 and not re.fullmatch(r"[0-9]{4}", row.last4):
         raise Refused("Enter only the last four digits of the card.")
-    row.billing_address = long_text(form, "billing_address")[:500] if row.is_card else ""
+    for name, size in (("address", 500), ("city", 120), ("state", 80), ("zip", 20)):
+        setattr(row, f"billing_{name}", text(form, f"billing_{name}", size) if row.is_card else "")
+    row.due_on = _expires(form) if row.is_card else None
+    row.remind_days = number(form, "remind_days", 30, 365)
     row.handle = "" if row.is_card else text(form, "handle", 255)
     row.services = _ticked(RunbookService, form, "service")
 

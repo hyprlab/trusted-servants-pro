@@ -1,7 +1,7 @@
 {%- for r in rows -%}
 {{ r.label }}: {{ r.value }}
 {% endfor %}
-Mark each one as renewed in the run book once it is done.
+{{ todo }}
 {%- if link %}
 
 Run book: {{ link }}

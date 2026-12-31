@@ -1,7 +1,7 @@
 {#- A card or an account with a payment app, and the services billed to it.
     Laid out like a person (person.html). -#}
 {% extends "base.html" %}
-{% from "runbook/_parts.html" import hidden, when, about_payment %}
+{% from "runbook/_parts.html" import hidden, when, about_payment, options, AHEAD %}
 {% block heading %}{{ 'Edit ' ~ payment.name if payment else 'Add a payment method' }}{% endblock %}
 {% block top_actions %}<a class="btn" href="{{ url_for('main.runbook_payments') }}">← Payment methods</a>
   {% if not payment %}<button form="rb-payment-form" class="btn btn-primary">{{ icon('plus') }} Add the payment method</button>
@@ -23,9 +23,14 @@
       {# One of the two shows, by the type; the other isn't sent (runbook.js). #}
       {% set app = payment and not payment.is_card %}
       <fieldset class="rb-pay" data-pay="Cards"{% if app %} hidden disabled{% endif %}>
-        <label>Last four digits<input name="last4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="Four digits" value="{{ payment.last4 if payment }}" autocomplete="off"></label>
+        <div class="rb-pair"><label>Last four digits<input name="last4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="Four digits" value="{{ payment.last4 if payment }}" autocomplete="off"></label>
+          <label>Expires<input name="expires" maxlength="7" pattern="(0?[1-9]|1[0-2]) ?[\/\-]? ?(20)?[0-9]{2}" title="Month and year, such as 09/28" placeholder="MM/YY" value="{{ payment.expires if payment }}" autocomplete="off"></label></div>
+        <label>Remind before it expires<select name="remind_days">{{ options(AHEAD, payment.remind_days if payment else 30) }}</select></label>
         <label>Name on card<input name="holder" maxlength="160" value="{{ payment.holder if payment }}" autocomplete="off"></label>
-        <label>Billing address<textarea name="billing_address" rows="3" maxlength="500">{{ payment.billing_address if payment }}</textarea></label></fieldset>
+        <label>Billing address<input name="billing_address" maxlength="500" value="{{ payment.billing_address if payment }}" placeholder="Street" autocomplete="off"></label>
+        <label>City<input name="billing_city" maxlength="120" value="{{ payment.billing_city if payment }}" autocomplete="off"></label>
+        <div class="rb-pair"><label>State / province<input name="billing_state" maxlength="80" value="{{ payment.billing_state if payment }}" autocomplete="off"></label>
+          <label>ZIP code<input name="billing_zip" maxlength="20" value="{{ payment.billing_zip if payment }}" autocomplete="off"></label></div></fieldset>
       <fieldset class="rb-pay" data-pay="Payment apps"{% if not app %} hidden disabled{% endif %}>
         <label>Email, phone or username<input name="handle" maxlength="255" value="{{ payment.handle if payment }}" autocomplete="off"></label>
         <label>Name on account<input name="holder" maxlength="160" value="{{ payment.holder if payment }}" autocomplete="off"></label></fieldset>

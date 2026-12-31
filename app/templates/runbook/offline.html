@@ -51,7 +51,7 @@
 <tr><td>{{ day(due.renews_on(r, now)) }}</td><td><b>{{ r.name }}</b>{% if r.cost %}<br>{{ r.cost }}{% endif %}<br>{{ r.account.name }}{% if r.payment %}<br>Paid with {{ r.payment.name }}{% endif %}</td><td class="lines">{{ r.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if payments %}<h2>Payment methods</h2>
 <table><thead><tr><th>What</th><th>Billing address</th><th>Notes</th></tr></thead><tbody>{% for p in payments %}
-<tr><td><b>{{ p.name }}</b>{% if p.holder and p.holder not in p.name %}<br>{{ p.holder }}{% endif %}{% if p.services %}<br><span class="small">Pays for {{ p.services|map(attribute='name')|join(', ') }}</span>{% endif %}</td><td class="lines">{{ p.billing_address }}</td><td class="lines">{{ p.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+<tr><td><b>{{ p.name }}</b>{% if p.holder and p.holder not in p.name %}<br>{{ p.holder }}{% endif %}{% if p.due_on %}<br>Expires {{ p.expires }}{% endif %}{% if p.services %}<br><span class="small">Pays for {{ p.services|map(attribute='name')|join(', ') }}</span>{% endif %}</td><td class="lines">{{ p.address }}</td><td class="lines">{{ p.notes }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if not (people or pages or accounts or services or payments) %}<p>There is nothing in the run book yet.</p>{% endif %}
 {% if not as_file %}<script src="{{ url_for('static', filename='js/runbook_offline.js', v=app_build_id) }}"></script>{% endif %}
 </body>
