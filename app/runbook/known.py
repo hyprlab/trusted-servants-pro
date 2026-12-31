@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The people TS Pro knows already, to choose from in the run book: the
-Intergroup officers, the Public Information Chair among them, and the TS Pro
-users. Whoever is more than one of these is listed once."""
+Intergroup officers and the TS Pro users. Whoever is more than one of these is listed once."""
 
 from dataclasses import dataclass
 
-from ..models import IntergroupOfficer, RunbookPerson, SiteSetting, User
+from ..models import IntergroupOfficer, RunbookPerson, User
 
 
 @dataclass(eq=False)
@@ -25,17 +24,13 @@ class Known:
 
 
 def _officers():
-    """In the order of Settings, without the positions nobody holds. The chair
-    is on a card of their own there until the officers are first opened."""
-    rows = IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id).all()
-    found = [(o.id, o.name, o.role, o.email, o.phone) for o in rows]
-    site = SiteSetting.query.first()
-    if site and not any(o.is_pic for o in rows):
-        found.insert(0, (0, site.pic_name, site.pic_role_label, site.pic_email, site.pic_phone))
-    for id, *values in found:
+    """In the order of Settings, without the positions nobody holds."""
+    rows = IntergroupOfficer.query.order_by(IntergroupOfficer.sort_order, IntergroupOfficer.id)
+    for o in rows:
+        values = (o.name, o.role, o.email, o.phone)
         name, role, email, phone = (" ".join((value or "").split()) for value in values)
         if name and "vacant" not in name.lower():
-            yield Known("officer", id, name[:160], role, email, phone, True)
+            yield Known("officer", o.id, name[:160], role, email, phone, True)
 
 
 def everyone():

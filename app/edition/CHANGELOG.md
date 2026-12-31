@@ -6,6 +6,14 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Added
+
+- Reset two-factor, from TS Pro, in Settings > Your Access and in a user's menu.
+
+### Changed
+
+- TS Pro 6.20.0. Its help contacts aren't part of the edition: `main.help_contact_save` is closed, first-run setup doesn't ask for one and Need help? doesn't show one.
+
 ## [6.19.1-marathon.1] — 2026-12-31
 
 ### Changed

@@ -70,6 +70,7 @@
   flex-direction: column;
   gap: 0.875rem;
 }
+.fe-contact-channels + .fe-contact-channels { margin-top: 2rem; }
 .fe-contact-channel {
   display: flex;
   align-items: center;

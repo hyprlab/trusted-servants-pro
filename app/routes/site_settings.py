@@ -1,16 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Site-wide admin settings: branding, the public URL, the admin nav
-links, the icon and sharing images, the Public Information Chair and each
-user's theme."""
+links, the icon and sharing images, the help contact and each user's theme."""
 
 import time
 
 from flask import abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
+from .. import help_contact
 from ..models import NavLink, db
 from .core import _get_site_setting, _safe_referrer, admin_required, bp
-from .locations import _sync_pic_officer
 from .uploads import _cleanup_retired_asset, _save_upload
 
 # --- Custom Nav Links ---
@@ -189,18 +188,12 @@ def account_theme_save():
     return jsonify(ok=True, pref=pref)
 
 
-@bp.route("/settings/pic-save", methods=["POST"])
+@bp.route("/settings/help-contact-save", methods=["POST"])
 @admin_required
-def pic_save():
-    s = _get_site_setting()
-    s.pic_name = request.form.get("pic_name", "").strip() or None
-    s.pic_email = request.form.get("pic_email", "").strip() or None
-    s.pic_phone = request.form.get("pic_phone", "").strip() or None
-    if "pic_title" in request.form:
-        s.pic_title = request.form.get("pic_title", "").strip()[:200] or None
-    _sync_pic_officer()
+def help_contact_save():
+    help_contact.choose(_get_site_setting(), request.form)
     db.session.commit()
-    flash("Public Information Chair updated", "success")
+    flash("Help contacts updated", "success")
     return redirect(_safe_referrer() or url_for("main.index"))
 
 

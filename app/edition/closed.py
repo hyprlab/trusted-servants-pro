@@ -43,7 +43,7 @@ _ENDPOINTS = {
     "main.fe_dashboard_order_save",
     "main.frontend_autohide_sidebar_save",
     "main.frontend_module_toggle",
-    "main.pic_save",
+    "main.help_contact_save",
     "main.reply_signature_save",
     "main.watchtower_rc_abuse_resolve",
     "main.watchtower_request",

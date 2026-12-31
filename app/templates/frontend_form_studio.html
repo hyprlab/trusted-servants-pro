@@ -136,7 +136,16 @@
         {% if fs.key == 'contact' %}
         <div class="ds-group st-group-body">
           <h3 class="ds-group-title">{{ icon('user') }}Beside the form</h3>
-          <p class="muted smaller">The public information chair's details, from Settings, shown next to the form.</p>
+          <label class="st-field"><span>Who is shown {% call chip('Who is shown') %}Their details are in Settings → Global. With nobody chosen under Delivery, the messages go to them.{% endcall %}</span>
+            {% set _ask = help_contact.of(s) %}
+            <select name="contact_form_contact">
+              <option value="">Nobody</option>
+              <option value="help"{% if s.contact_form_contact == 'help' %} selected{% endif %}>Help contacts ({% for c in _ask %}{{ c.name or c.title or c.email or c.phone }}{{ ', ' if not loop.last }}{% else %}nobody yet{% endfor %})</option>
+              <optgroup label="Intergroup officers">
+                {% for c in help_contact.officers() %}<option value="{{ c.token }}"{% if s.contact_form_contact == c.token %} selected{% endif %}>{{ c.label }}</option>{% endfor %}
+              </optgroup>
+            </select>
+          </label>
           {{ switch('contact_form_show_pic_name', 'Name', s.contact_form_show_pic_name) }}
           {{ switch('contact_form_show_pic_email', 'Email', s.contact_form_show_pic_email) }}
           {{ switch('contact_form_show_pic_phone', 'Phone', s.contact_form_show_pic_phone) }}

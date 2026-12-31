@@ -15,7 +15,7 @@
   {%- if site and site.contact_form_enabled %}
   <div class="fe-rc-cta {{ variant }}">
     <p class="fe-rc-cta-text">{{ (site.contact_form_subheading if site else None)
-        or 'Send the public information committee a note. Replies come straight to your email.' }}</p>
+        or 'Send us a note. Replies come straight to your email.' }}</p>
     <a class="fe-submission-submit fe-rc-cta-btn" href="{{ url_for('frontend.contact') }}">Contact us</a>
   </div>
   {%- endif %}

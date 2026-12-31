@@ -9,7 +9,22 @@ widget.
 
 ## Unreleased
 
-## 6.19.1 — 2026-12-31 (latest)
+## 6.20.0 — 2026-12-31 (latest)
+
+New features:
+
+- Reset two-factor in Your Access, to move to a new phone or authenticator
+- Admins can reset two-factor for someone who lost their authenticator, other admins included
+- Help contacts in Settings > Global: one or two officers, admins or committees to show in Need help?
+- Contact page can show the help contacts or any officer
+
+Changes:
+
+- Public Information Chair is an officer like any other, without a card of their own
+- First-run setup asks who helps with TS Pro
+- Contact page without its own subheading no longer mentions a public information committee
+
+## 6.19.1 — 2026-12-31
 
 Fixes:
 

@@ -9,7 +9,7 @@ from .base import db
 class ContactSubmission(db.Model):
     """A single contact-form submission from the public /contact page.
 
-    Email goes out to the public information chair at submission time
+    Email goes out to its recipients (alerts.py) at submission time
     with reply-to set to the visitor's email so the admin can reply
     straight from their inbox; the row persists here for audit / when
     the SMTP delivery fails. Mirrors AccessRequest's read/archive

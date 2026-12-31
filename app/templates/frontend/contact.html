@@ -2,7 +2,7 @@
 {% from "frontend/_form_field.html" import form_field %}
 {%- set _heading = (site.contact_form_heading if site else None) or 'Get in touch' -%}
 {%- set _subheading = (site.contact_form_subheading if site else None)
-    or 'Send the public information committee a note. Replies come straight to your email.' -%}
+    or 'Send us a note. Replies come straight to your email.' -%}
 {%- set _intro = (site.contact_form_intro if site else None) -%}
 {%- set _submit_label = (site.contact_form_submit_label if site else None) or 'Send message' -%}
 {% block title %}{{ _heading }} · {{ frontend_title }}{% endblock %}
@@ -53,53 +53,55 @@
         {% if _intro %}
         <div class="fe-contact-intro">{{ _intro|markdown }}</div>
         {% endif %}
-        {# Quick-glance contact details pulled from the public info
-           chair fields on the dashboard so visitors who want to phone
+        {# Quick-glance details of the officer or help contact chosen
+           with the form (help_contact.py), so visitors who want to phone
            / email directly without using the form have those routes
-           too. Each row renders when (a) the underlying SiteSetting
-           field is populated AND (b) the per-channel toggle on the
+           too. Each row renders when (a) the contact
+           has that detail AND (b) the per-channel toggle on the
            Templates admin is on. The two gates are independent so an
-           admin can keep the PIC phone in their dashboard records
+           admin can keep a phone number for TS Pro admin
            while hiding it from this page. #}
         {% set _show_name  = (site.contact_form_show_pic_name  if site else True) -%}
         {% set _show_email = (site.contact_form_show_pic_email if site else True) -%}
         {% set _show_phone_ch = (site.contact_form_show_pic_phone if site else True) -%}
-        {% set _pic_name  = (site.pic_name  if site and _show_name  else '') -%}
-        {% set _pic_email = (site.pic_email if site and _show_email else '') -%}
-        {% set _pic_phone = (site.pic_phone if site and _show_phone_ch else '') -%}
-        {% if _pic_name or _pic_email or _pic_phone %}
+        {% for _who in help_contact.on_website(site) %}
+        {% set _who_name  = (_who.name  if _show_name  else '') -%}
+        {% set _who_email = (_who.email if _show_email else '') -%}
+        {% set _who_phone = (_who.phone if _show_phone_ch else '') -%}
+        {% if _who_name or _who_email or _who_phone %}
         <ul class="fe-contact-channels" role="list">
-          {% if _pic_name %}
+          {% if _who_name %}
           <li class="fe-contact-channel">
             <span class="fe-contact-channel-icon" aria-hidden="true">{{ icon('user') }}</span>
             <span class="fe-contact-channel-body">
-              <span class="fe-contact-channel-label">{{ site.pic_role_label }}</span>
-              <span class="fe-contact-channel-value">{{ _pic_name }}</span>
+              <span class="fe-contact-channel-label">{{ _who.title or 'Contact' }}</span>
+              <span class="fe-contact-channel-value">{{ _who_name }}</span>
             </span>
           </li>
           {% endif %}
-          {% if _pic_email %}
+          {% if _who_email %}
           <li class="fe-contact-channel">
             <span class="fe-contact-channel-icon" aria-hidden="true">{{ icon('mail') }}</span>
             <span class="fe-contact-channel-body">
               <span class="fe-contact-channel-label">Email</span>
               <a class="fe-contact-channel-value fe-contact-channel-link"
-                 href="mailto:{{ _pic_email }}">{{ _pic_email }}</a>
+                 href="mailto:{{ _who_email }}">{{ _who_email }}</a>
             </span>
           </li>
           {% endif %}
-          {% if _pic_phone %}
+          {% if _who_phone %}
           <li class="fe-contact-channel">
             <span class="fe-contact-channel-icon" aria-hidden="true">{{ icon('phone') }}</span>
             <span class="fe-contact-channel-body">
               <span class="fe-contact-channel-label">Phone</span>
               <a class="fe-contact-channel-value fe-contact-channel-link"
-                 href="tel:{{ _pic_phone }}">{{ _pic_phone }}</a>
+                 href="tel:{{ _who_phone }}">{{ _who_phone }}</a>
             </span>
           </li>
           {% endif %}
         </ul>
         {% endif %}
+        {% endfor %}
       </aside>
 
       <div class="fe-contact-form-wrap">

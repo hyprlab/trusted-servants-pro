@@ -165,6 +165,16 @@
                   data-uid="{{ u.id }}" data-name="{{ _who }}" data-email="{{ u.email or '' }}"{% if not u.has_password %} data-no-password{% endif %}
                   title="Send {{ _who }} a link for a new password">
             {{ icon('key') }}<span>{{ 'Reset password' if u.has_password else 'Send password link' }}</span></button>
+          {% if u.mfa_enabled and u.id != current_user.id %}
+          <form method="post" action="{{ url_for('auth.users_reset_mfa', uid=u.id) }}"
+                data-confirm-title="Reset two-factor for {{ _who }}?" data-confirm-label="Reset" data-confirm-tone="neutral"
+                data-confirm="Their authenticator and recovery codes stop working. They set it up again at their next sign-in, so be sure it's them asking.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
+            <button class="row-menu-item" title="For someone who lost their authenticator">
+              {{ icon('shield') }}<span>Reset two-factor</span></button>
+          </form>
+          {% endif %}
           {% if _lock_seconds %}
           <form method="post" action="{{ url_for('auth.users_unlock', uid=u.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

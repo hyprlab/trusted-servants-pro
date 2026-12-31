@@ -5,6 +5,15 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+New features:
+
+- Reset two-factor in Your Access, to move to a new phone or authenticator
+- Admins can reset two-factor for another admin who lost their authenticator
+
+Changes:
+
+- update to TS Pro 6.20.0
+
 ## 6.19.1-marathon.1 — 2026-12-31 (latest)
 
 Changes:
