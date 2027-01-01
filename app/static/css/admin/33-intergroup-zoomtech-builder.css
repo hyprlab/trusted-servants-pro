@@ -109,8 +109,10 @@ html[data-theme="dark"] .lst-kind-text { color: #fbbf24; }
 .msg-from-contact .icon { width: 14px; height: 14px; }
 .msg-subject { margin: 4px 0 0; font-size: var(--fs-lg); line-height: 1.35; }
 .msg-body { white-space: pre-wrap; font-size: var(--fs-base); line-height: 1.65; color: var(--text); overflow-wrap: anywhere; }
-/* What can be done with an access request; deleting it sits apart. */
-.msg-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); padding-top: 16px; border-top: 1px solid var(--border); }
+/* What can be done with an access request, at the bottom of its card;
+   deleting it sits apart. */
+.post-studio-main:has(> .msg-actions) { align-self: stretch; }
+.msg-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); }
 .msg-actions form { margin: 0 0 0 auto; }
 .msg-fields { padding: 0; border: 0; background: none; }
 /* Replies sent from the message's page, then the box to write one. */
