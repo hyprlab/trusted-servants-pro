@@ -9,6 +9,12 @@ widget.
 
 ## Unreleased
 
+Changes:
+
+- Access requests have their buttons in the request itself: Approve & create user, Reply and Delete
+- Mark handled and Archive are gone from access requests; Reply marks one as replied and approving closes it
+- Requests tabs are called Open and Closed
+
 ## 6.20.1 — 2027-01-01 (latest)
 
 Changes:

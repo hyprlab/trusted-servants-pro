@@ -6,6 +6,7 @@
 {% block content %}
 {% from "watchtower/_ip_cell.html" import ip_cell %}
 {% from "_row_menu.html" import row_menu %}
+{% from "watchtower/_request_actions.html" import request_actions, request_status with context %}
 {# An email may break after the @ and nowhere else. #}
 {% macro wbr_email(e) %}{% if '@' in e %}{{ e.split('@', 1)[0] }}@<wbr>{{ e.split('@', 1)[1] }}{% else %}{{ e }}{% endif %}{% endmacro %}
 {% include "watchtower/_tabs.html" %}
@@ -17,18 +18,18 @@
       <a href="{{ url_for('main.watchtower_requests', view='active') }}"
          class="ar-view-tab {% if view == 'active' %}is-active{% endif %}"
          role="tab" aria-selected="{{ 'true' if view == 'active' else 'false' }}">
-        Active<span class="ar-view-count" data-active-count{% if not active_count %} hidden{% endif %}>{{ active_count }}</span>
+        Open<span class="ar-view-count" data-active-count{% if not active_count %} hidden{% endif %}>{{ active_count }}</span>
       </a>
       <a href="{{ url_for('main.watchtower_requests', view='archived') }}"
          class="ar-view-tab {% if view == 'archived' %}is-active{% endif %}"
          role="tab" aria-selected="{{ 'true' if view == 'archived' else 'false' }}">
-        Archived<span class="ar-view-count" data-archived-count{% if not archived_count %} hidden{% endif %}>{{ archived_count }}</span>
+        Closed<span class="ar-view-count" data-archived-count{% if not archived_count %} hidden{% endif %}>{{ archived_count }}</span>
       </a>
     </div>
   </div>
   {% if not items %}
   <p class="muted">
-    {% if view == 'archived' %}No archived requests yet. Click <i>Archive</i> on a handled request to move it here.{% else %}No access requests yet.{% endif %}
+    {% if view == 'archived' %}No closed requests yet.{% else %}No open requests.{% endif %}
   </p>
   {% else %}
   {# Even with IPv6 abbreviated, eight columns plus the actions menu
@@ -41,14 +42,14 @@
     <thead>
       <tr>
         <th>Status</th><th>Name</th><th>Contact</th><th>Roles</th><th>Meeting</th><th>Submitted</th><th>IP</th>
-        {% if view == 'archived' %}<th>Archived</th>{% endif %}<th class="th-actions">Actions</th>
+        {% if view == 'archived' %}<th>Closed</th>{% endif %}<th class="th-actions">Actions</th>
       </tr>
     </thead>
     <tbody>
       {% for r in items %}
       {% set xu = existing_users.get(r.existing_user_id) if r.existing_user_id else None %}
       <tr data-request-row="{{ r.id }}">
-        <td class="wt-req-status"><span class="badge {% if r.status == 'pending' %}badge-warning{% else %}badge-muted{% endif %}">{{ r.status }}</span></td>
+        <td class="wt-req-status">{{ request_status(r) }}</td>
         <td class="wt-req-name"><a class="wt-req-open" href="{{ url_for('main.watchtower_request', rid=r.id) }}">{{ r.name }}</a>{% if xu %}<div class="wt-req-account" title="This email already had an account when the request came in. They were emailed a sign-in link."><span class="badge badge-muted">Has an account</span> {{ role_labels.get(xu.role, xu.role) }}</div>{% endif %}{% if r.message %}<a class="wt-req-message" href="{{ url_for('main.watchtower_request', rid=r.id) }}" title="Open the request to read it in full">{{ r.message }}</a>{% endif %}</td>
         <td class="muted small" data-label="Contact"><div><a href="mailto:{{ r.email }}">{{ wbr_email(r.email) }}</a></div><div>{{ r.phone }}</div></td>
         <td data-label="Roles"><div class="wt-req-roles">{% for role in r.roles %}<span class="chip">{{ role }}</span>{% endfor %}</div></td>
@@ -83,49 +84,11 @@
             {% endif %}
           {% else %}—{% endif %}
         </td>
-        {% if view == 'archived' %}<td class="muted small nowrap" data-label="Archived">{% if r.archived_at %}{{ r.archived_at|fmt_site_local('%Y-%m-%d %H:%M') }}{% else %}—{% endif %}</td>{% endif %}
+        {% if view == 'archived' %}<td class="muted small nowrap" data-label="Closed">{% if r.archived_at %}{{ r.archived_at|fmt_site_local('%Y-%m-%d %H:%M') }}{% else %}—{% endif %}</td>{% endif %}
         <td class="row-actions wt-req-actions">
           {% call row_menu() %}
             <a class="row-menu-item" href="{{ url_for('main.watchtower_request', rid=r.id) }}">{{ icon('eye') }}<span>Open</span></a>
-            {% if view == 'active' %}
-            {% if xu %}
-            <button type="button" class="row-menu-item js-pwreset-open"
-                    data-uid="{{ xu.id }}" data-name="{{ xu.display_name }}" data-email="{{ xu.email or '' }}">{{ icon('key') }}<span>Reset Password</span></button>
-            {% else %}
-            <button type="button" class="row-menu-item"
-                    data-create-user-from-request data-email="{{ r.email }}"
-                    data-name="{{ r.name }}" data-phone="{{ r.phone or '' }}"
-                    data-rid="{{ r.id }}">{{ icon('user-plus') }}<span>Create User</span></button>
-            {% endif %}
-            <form method="post" action="{{ url_for('main.watchtower_request_handled', rid=r.id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="view" value="{{ view }}">
-              {% if r.status == 'pending' %}
-              <button class="row-menu-item">{{ icon('check') }}<span>Mark Handled</span></button>
-              {% else %}
-              <button class="row-menu-item">{{ icon('rotate-ccw') }}<span>Reopen</span></button>
-              {% endif %}
-            </form>
-            <form method="post" action="{{ url_for('main.watchtower_request_archive', rid=r.id) }}"
-                  {% if r.status != 'handled' %}onsubmit="return confirm('Archive this pending request? It will be marked handled and moved to the archive.');"{% endif %}>
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="view" value="{{ view }}">
-              <button class="row-menu-item" title="Move to archive">{{ icon('box') }}<span>Archive</span></button>
-            </form>
-            {% else %}
-            <form method="post" action="{{ url_for('main.watchtower_request_unarchive', rid=r.id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="view" value="{{ view }}">
-              <button class="row-menu-item" title="Restore to active list">{{ icon('rotate-ccw') }}<span>Restore</span></button>
-            </form>
-            {% endif %}
-            <div class="row-menu-sep" role="separator"></div>
-            <form method="post" action="{{ url_for('main.watchtower_request_delete', rid=r.id) }}"
-                  onsubmit="return confirm('Delete this request permanently?');">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="view" value="{{ view }}">
-              <button class="row-menu-item row-menu-item-danger">{{ icon('trash') }}<span>Delete</span></button>
-            </form>
+            {{ request_actions(r, xu, view, menu=True) }}
           {% endcall %}
         </td>
       </tr>
@@ -174,10 +137,10 @@
   // without a reload (tspSwapPage), which runs this script again.
   if (window.__wtReqBridge) return;
   window.__wtReqBridge = true;
-  // Live-update bridge for "Create User" from an access request. The
-  // Settings → Users iframe archives the request server-side and posts
+  // Live-update bridge for "Approve & create user" on a request. The
+  // Settings → Users iframe closes the request server-side and posts
   // a message up here; we drop the row and adjust the tab counts so the
-  // admin sees it leave the Active list without refreshing the page.
+  // admin sees it leave the Open list without refreshing the page.
   window.addEventListener('message', function(ev){
     if (ev.origin !== window.location.origin) return;
     var d = ev.data || {};
@@ -187,9 +150,7 @@
     var row = document.querySelector('[data-request-row="' + rid + '"]');
     if (!row) return;
     row.remove();
-    // On the Active view the row moves to Archived; mirror that in the
-    // tab counts. (On the Archived view there's no Create User button,
-    // so this only ever fires for active rows.)
+    // The row moves from Open to Closed; mirror that in the tab counts.
     bumpCount('[data-active-count]', -1);
     bumpCount('[data-archived-count]', +1);
     showEmptyIfNeeded();
@@ -212,12 +173,13 @@
     if (section && !section.querySelector('.ar-empty-note')) {
       var p = document.createElement('p');
       p.className = 'muted ar-empty-note';
-      p.textContent = 'No access requests yet.';
+      p.textContent = 'No open requests.';
       section.appendChild(p);
     }
   }
 })();
 </script>
+{% include "watchtower/_request_reply_script.html" %}
 {# Guard against an admin banning the address they're browsing from —
    see the partial for why that is unrecoverable. #}
 {% include "watchtower/_self_block_modal.html" %}

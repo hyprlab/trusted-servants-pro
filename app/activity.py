@@ -195,6 +195,9 @@ ACTION_LABELS = {
     "post.create": ("Created post", "plus"),
     "post.update": ("Updated post", "edit"),
     "post.delete": ("Deleted post", "trash"),
+    "access_request.reply": ("Replied to access request", "mail"),
+    "access_request.approve": ("Approved access request", "user-plus"),
+    # Not logged any more, but still in older logs.
     "access_request.handle": ("Handled access request", "check"),
     "access_request.archive": ("Archived access request", "archive"),
     "access_request.delete": ("Deleted access request", "trash"),

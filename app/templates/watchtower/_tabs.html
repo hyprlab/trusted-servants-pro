@@ -48,7 +48,7 @@
        {% if active_tab == 'requests' %}aria-current="page"{% endif %}>
       {{ icon('mail') }}
       <span>Requests</span>
-      {% if pending_access_count %}<span class="nav-badge nav-badge-warn" title="{{ pending_access_count }} pending access request{{ 's' if pending_access_count != 1 else '' }}">{{ pending_access_count }}</span>{% endif %}
+      <span class="nav-badge nav-badge-warn" data-live-chip="pending_access" title="Pending access requests"{% if not pending_access_count %} hidden{% endif %}>{{ pending_access_count }}</span>
     </a>
   </div>
 </nav>
