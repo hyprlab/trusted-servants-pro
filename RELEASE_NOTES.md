@@ -9,11 +9,13 @@ widget.
 
 ## Unreleased
 
+## 6.20.1 — 2027-01-01 (latest)
+
 Changes:
 
 - List pages highlight one row in the side panel; the other filters have radio buttons
 
-## 6.20.0 — 2026-12-31 (latest)
+## 6.20.0 — 2026-12-31
 
 New features:
 
