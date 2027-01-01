@@ -11,13 +11,14 @@ widget.
 
 Changes:
 
-- Access requests have their buttons in the request itself: Approve & create user, Reply and Delete
-- Mark handled and Archive are gone from access requests; Reply marks one as replied and approving closes it
-- Requests tabs are called Open and Closed
+- Approve & create user, Reply and Delete buttons in each access request
+- Mark handled and Archive removed from access requests
+- Access requests marked as replied or approved
+- Open and Closed tabs for access requests
 
 Fixes:
 
-- Side columns of messages, requests and editors no longer end in a stray line
+- stray line at the end of side columns
 
 ## 6.20.1 — 2027-01-01 (latest)
 
