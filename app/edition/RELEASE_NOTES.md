@@ -5,11 +5,13 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.20.1-marathon.1 — 2027-01-01 (latest)
+
 Changes:
 
 - update to TS Pro 6.20.1: Files highlights one row in the side panel, and Uploaded by has radio buttons
 
-## 6.20.0-marathon.1 — 2026-12-31 (latest)
+## 6.20.0-marathon.1 — 2026-12-31
 
 New features:
 
