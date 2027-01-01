@@ -15,6 +15,10 @@ Changes:
 - Mark handled and Archive are gone from access requests; Reply marks one as replied and approving closes it
 - Requests tabs are called Open and Closed
 
+Fixes:
+
+- Side columns of messages, requests and editors no longer end in a stray line
+
 ## 6.20.1 — 2027-01-01 (latest)
 
 Changes:

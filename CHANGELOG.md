@@ -15,6 +15,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 - Mark handled, Reopen, Archive and Restore on access requests, with `main.watchtower_request_handled`, `_archive` and `_unarchive`. Requests archived earlier are under Closed.
 
+### Fixed
+
+- The last section of a split page's side column (`.st-controls`) no longer draws a divider under itself.
+
 ## [6.20.1] — 2027-01-01
 
 ### Changed
