@@ -128,7 +128,7 @@
       {% endfor %}
     </nav>
     {% endif %}
-    <nav class="fb-side-group" aria-label="Kind">
+    <nav class="fb-side-group{{ ' fb-side-filter' if library.categories }}" aria-label="Kind">
       <h3 class="fb-side-title">Kind</h3>
       {{ side_link(_url({'kind': None}), 'folder', 'All kinds', kind_counts[''], not kind) }}
       {% for k, label, ic in kinds if kind_counts[k] or kind == k %}
@@ -136,7 +136,7 @@
       {% endfor %}
     </nav>
     {% if library.public_visible %}
-    <nav class="fb-side-group" aria-label="Public">
+    <nav class="fb-side-group fb-side-filter" aria-label="Public">
       <h3 class="fb-side-title">Literature Library</h3>
       {{ side_link(_url({'public': None}), 'layout-grid', 'All', public_counts[''], not public) }}
       {{ side_link(_url({'public': 'shown'}), 'eye', 'Shown to the public', public_counts.shown, public == 'shown') }}

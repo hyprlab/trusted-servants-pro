@@ -117,7 +117,7 @@
       {{ side_link(_url({'show': key, 'tab': None}), ic, label, show_counts[key], _cur, 'has-waiting' if show_counts[key] and not _cur) }}
       {% endfor %}
     </nav>
-    <nav class="fb-side-group" aria-label="Listing">
+    <nav class="fb-side-group fb-side-filter" aria-label="Listing">
       <h3 class="fb-side-title">Listing</h3>
       {{ side_link(_url({'only': None, 'tab': None}), 'layout-grid', 'Everyone', only_counts[''], not only and tab != 'log') }}
       {{ side_link(_url({'only': 'sponsor', 'tab': None}), 'star', 'Available to sponsor', only_counts.sponsor, only == 'sponsor' and tab != 'log') }}

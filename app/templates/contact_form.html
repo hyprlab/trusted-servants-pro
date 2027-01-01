@@ -61,7 +61,7 @@
       {{ side_link(_url({'show': 'unread'}), 'mail', 'Unread', show_counts.unread, show == 'unread', 'has-waiting' if show_counts.unread and show != 'unread') }}
       {{ side_link(_url({'show': 'archived'}), 'box', 'Archived', show_counts.archived, show == 'archived') }}
     </nav>
-    <nav class="fb-side-group" aria-label="Email">
+    <nav class="fb-side-group fb-side-filter" aria-label="Email">
       <h3 class="fb-side-title">Email to the recipient</h3>
       {{ side_link(_url({'delivery': None}), 'layout-grid', 'All', delivery_counts[''], not delivery) }}
       {{ side_link(_url({'delivery': 'sent'}), 'send', 'Emailed', delivery_counts.sent, delivery == 'sent') }}

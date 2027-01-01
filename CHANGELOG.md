@@ -6,6 +6,10 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+### Changed
+
+- The filter sidebar of the list pages (`.fb-side`) tints one current row: the first group's, or Activity log when that is open. The groups after it (`.fb-side-filter`) have a radio button in place of each icon, filled on the choice in use, and the sort and the day in use are outlined without the brand color.
+
 ## [6.20.0] — 2026-12-31
 
 ### Added
