@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.21.0] — 2027-01-01
+
 ### Changed
 
 - An access request's actions are in its card, not the top bar, and the list's menu has the same ones (`watchtower/_request_actions.html`): **Approve & create user**, **Reply** and **Delete**.
