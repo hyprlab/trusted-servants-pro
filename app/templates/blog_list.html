@@ -89,7 +89,7 @@
       {{ side_link(_url({'show': 'archived'}), 'box', 'Archived', counts.archived, show == 'archived') }}
     </nav>
     {% if categories %}
-    <nav class="fb-side-group" aria-label="Category">
+    <nav class="fb-side-group fb-side-filter" aria-label="Category">
       <h3 class="fb-side-title">Category</h3>
       {{ side_link(_url({'category': None}), 'layout-grid', 'All categories', cat_counts[''], not selected_cat) }}
       {% for c in categories %}
@@ -98,7 +98,7 @@
     </nav>
     {% endif %}
     {% if tags %}
-    <nav class="fb-side-group" aria-label="Tag">
+    <nav class="fb-side-group fb-side-filter" aria-label="Tag">
       <h3 class="fb-side-title">Tag</h3>
       {{ side_link(_url({'tag': None}), 'layout-grid', 'All tags', tag_counts[''], not selected_tag) }}
       {% for t in tags %}

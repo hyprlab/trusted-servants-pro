@@ -88,7 +88,7 @@
     <a class="fb-side-link{{ ' is-empty' if not archived_count }}" href="{{ _url({'show': 'archived'}) }}" {% if show == 'archived' %}aria-current="true"{% endif %}>
       {{ icon('box') }}<span>Archived</span><span class="fb-side-count">{{ archived_count }}</span></a>
   </nav>
-  <nav class="fb-side-group" aria-label="Literature Library page">
+  <nav class="fb-side-group fb-side-filter" aria-label="Literature Library page">
     <h3 class="fb-side-title">Public Literature page</h3>
     {% for key, label, ic in [('', 'All libraries', 'layout-grid'), ('shown', 'Shown', 'globe'), ('hidden', 'Not shown', 'eye-off')] %}
     {% set _n = public_counts.get(key, 0) %}

@@ -99,7 +99,7 @@
     <a class="fb-side-link{{ ' is-empty' if not archived_count }}" href="{{ _url({'show': 'archived'}) }}" {% if show == 'archived' %}aria-current="true"{% endif %}>
       {{ icon('box') }}<span>Archived</span><span class="fb-side-count">{{ archived_count }}</span></a>
   </nav>
-  <nav class="fb-side-group" aria-label="Type of meeting">
+  <nav class="fb-side-group fb-side-filter" aria-label="Type of meeting">
     <h3 class="fb-side-title">Type</h3>
     {% for key, label, ic in [('', 'All types', 'layout-grid'), ('in_person', 'In-person', 'map-pin'), ('online', 'Online', 'video'), ('hybrid', 'Hybrid', 'users')] %}
     {% set _n = type_counts.get(key, 0) %}

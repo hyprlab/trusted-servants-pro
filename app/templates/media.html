@@ -109,7 +109,7 @@
     </a>
     {% endfor %}
   </nav>
-  <nav class="fb-side-group" aria-label="Uploaded by">
+  <nav class="fb-side-group fb-side-filter" aria-label="Uploaded by">
     <h3 class="fb-side-title">Uploaded by</h3>
     <a class="fb-side-link" href="{{ _fb_url({'mine': None, 'page': None}) }}" {% if not mine %}aria-current="true"{% endif %}>{{ icon('users') }}<span>Anyone</span></a>
     <a class="fb-side-link" href="{{ _fb_url({'mine': '1', 'page': None}) }}" {% if mine %}aria-current="true"{% endif %}>{{ icon('user') }}<span>Me</span></a>

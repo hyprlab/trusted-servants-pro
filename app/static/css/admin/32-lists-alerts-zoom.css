@@ -43,8 +43,6 @@
 .lst-day.is-empty:not([aria-current]) { color: var(--muted); opacity: .55; }
 .lst-day.is-today::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px;
   border-radius: 50%; background: var(--brand); }
-.lst-day[aria-current="true"] { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
-  color: var(--access, var(--brand)); }
 
 /* Grid: one card per meeting or library: the picture and name, then
    the details, then a footer of counts with the type or status chip on

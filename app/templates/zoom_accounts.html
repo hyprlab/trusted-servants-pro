@@ -70,7 +70,7 @@
     </nav>
     {% if tab == 'calendar' %}
     {# One account at a time gets the whole day's width, with labels. #}
-    <nav class="fb-side-group" aria-label="Account">
+    <nav class="fb-side-group fb-side-filter" aria-label="Account">
       <h3 class="fb-side-title">Account</h3>
       {{ side_link(_url({'acct': None}), 'layout-grid', 'All accounts', None, not acct) }}
       {% for a in all_accounts %}
