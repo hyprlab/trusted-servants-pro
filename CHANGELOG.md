@@ -6,6 +6,12 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.21.1] — 2027-01-02
+
+### Fixed
+
+- `Pillow` 13.0.0 to 13.1.0, a security release. pip-audit reported CVE-2026-137940 (ImageMath, which TS Pro doesn't use), but it also fixes flaws in resizing and in reading JPEG, WebP, TIFF and EXIF data. Its new default for reducing colors touches no call here.
+
 ## [6.21.0] — 2027-01-01
 
 ### Changed
