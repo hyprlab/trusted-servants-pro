@@ -220,11 +220,16 @@ def parts_need_site_css(site, nav_items):
 
 def page_context(site, tree=None):
     """What frontend/page.html renders a Marathon website page with. Without
-    a tree (the builder's canvas) every style is loaded."""
+    a tree (the builder's canvas) every style is loaded and the sections stay
+    in the order they were put in."""
+    from ..builder.elements.marathon_parts import lead_with_daily
     from .context import site_context
 
+    found = site_context(site)
+    if tree is not None:
+        lead_with_daily(tree, found)
     return {
-        **site_context(site),
+        **found,
         "page_base": "marathons/base.html",
         "site_css": tree is None or needs_site_css(tree),
         "block_content": {},

@@ -5,6 +5,11 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+Changes:
+
+- Every day of the year comes first on the homepage while nothing is on now or coming up
+- Coming up is hidden while it has no marathons
+
 ## 6.20.1-marathon.1 — 2027-01-01 (latest)
 
 Changes:

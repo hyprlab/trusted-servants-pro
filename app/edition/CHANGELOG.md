@@ -6,6 +6,12 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Changed
+
+- The `mx_daily` section is drawn before `mx_live` and `mx_featured` while both
+  are empty (`lead_with_daily`). The saved page keeps its order.
+- `mx_featured` draws nothing without marathons, as `mx_live` and `mx_daily` do.
+
 ## [6.20.1-marathon.1] — 2027-01-01
 
 ### Changed

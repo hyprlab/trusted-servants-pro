@@ -102,6 +102,7 @@ It is what the [marathon edition](RELEASING.md#editions) of TS Pro is for. That 
 - It has no list of meetings and no end date, so it stays listed until you hide, cancel or delete it. Changing a marathon that has a schedule to **Every day** removes its meetings when you save.
 - The homepage shows these under **Every day of the year**, the ones that are on first. **Coming up** is for marathons with dates, and has one held every day only if you feature it. Homepages made before this option get the section after **Coming up** with the update.
 - The section is the **Every day** element in the page builder, where you can move it, change its heading and choose which marathons it shows. With none to show, visitors don't see it.
+- While **On now and up next** and **Coming up** both have no marathons, visitors see neither, and **Every day of the year** takes their place. The page builder keeps your own order, which is back as soon as either has one.
 - The list of marathons has them after all the others, and the **Every day** filter shows only them. The calendar leaves them out and links to them below the days.
 - The calendar file of one with set hours repeats every day. One that is on 24 hours a day has no calendar button.
 

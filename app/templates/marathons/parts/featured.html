@@ -1,9 +1,10 @@
 {% from "marathons/parts/_head.html" import section_head with context %}
-{% from "marathons/_macros.html" import marathon_card, empty with context %}
+{% from "marathons/_macros.html" import marathon_card with context %}
+{% if cards %}
 <section class="mx-sec mx-featured"{{ look }}{% if v.heading %} aria-labelledby="{{ part_id }}"{% endif %}>
   {{ section_head(v, part_id, link=true) }}
-  {% if cards %}{#- The wide ones, by how many there are: no row of two or four is left short. -#}
+  {#- The wide ones, by how many there are: no row of two or four is left short. -#}
   {% set n = cards|length %}{% set wide = {1: [1], 3: [1], 4: [1, 2, 3, 4], 5: [1, 4, 5], 6: [1, 6], 7: [1]}.get(n, []) %}
   <div class="mx-bento is-{{ n }}{% if n == 2 %} is-pair{% endif %}">{% for c in cards %}{{ marathon_card(c, 'wide' if loop.index in wide else '') }}{% endfor %}</div>
-  {% else %}{{ empty('No marathons are listed yet', 'Fellowships post them here as they are planned.') }}{% endif %}
 </section>
+{% endif %}

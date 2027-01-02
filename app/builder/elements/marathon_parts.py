@@ -203,6 +203,24 @@ def _daily(v, mx):
     return {"cards": found[: _number(v, "limit", 1, MAX_CARDS, 12)], "total": len(found), "f": f}
 
 
+def lead_with_daily(tree, mx):
+    """Put the marathons held every day before the sections of what is on now
+    and coming up, while those have none to show."""
+    nodes = tree.get("children") or []
+    kinds = [n.get("type") for n in nodes]
+    if "mx_daily" not in kinds:
+        return
+    at = kinds.index("mx_daily")
+    ahead = [n for n in nodes[:at] if n.get("type") in ("mx_featured", "mx_live")]
+    # The featured ones first: one short query, and mostly the answer.
+    for node in sorted(ahead, key=lambda n: n["type"]):
+        data = PARTS[node["type"]][1](_values(node), mx)
+        if data.get("cards") or data.get("rows"):
+            return
+    if ahead:
+        nodes.insert(nodes.index(ahead[0]), nodes.pop(at))
+
+
 def _list(v, mx):
     from ...marathons import queries
     from ...marathons.context import cards
@@ -519,7 +537,7 @@ ELEMENTS = [
         [*_heading(), *_scope(), _c("limit", "How many", "number", min=1, max=7), *_buttons()],
         {"heading": "Coming up", "text": "", "limit": 5, "button": "See all marathons", "url": "/marathons"},
         "The marathons you feature on the Marathons screen come first, then the soonest ones. "
-        "Those held every day show here only when you feature them.",
+        "Those held every day show here only when you feature them. With none, visitors see nothing here.",
     ),
     _el(
         "mx_daily",
