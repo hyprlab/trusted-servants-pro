@@ -369,10 +369,7 @@ def _seed_site(logo, admin):
     s.story_form_enabled = True
     s.contact_form_enabled = True
 
-    # Public information contact.
-    s.pic_name = "Public Info Desk"
-    s.pic_email = "info@meridianrecovery.example"
-    s.pic_phone = "+1 (555) 016-2049"
+    # Contact form and access requests.
     s.contact_form_to = "info@meridianrecovery.example"
     s.contact_form_heading = "Reach the Meridian info desk"
     s.contact_form_subheading = (
@@ -1082,16 +1079,26 @@ def _seed_fellowships():
 
 
 # ── intergroup officers + trusted servants ──────────────────────────────────
-def _seed_people():
+def _seed_people(s):
     officers = [
         ("Chair", "Jordan P.", "+1 (555) 016-3001", "chair@meridianrecovery.example"),
         ("Vice Chair", "Riley K.", "+1 (555) 016-3002", "vicechair@meridianrecovery.example"),
         ("Secretary", "Casey L.", "+1 (555) 016-3003", "secretary@meridianrecovery.example"),
         ("Treasurer", "Morgan S.", "+1 (555) 016-3004", "treasurer@meridianrecovery.example"),
         ("Webservant", "Taylor V.", "+1 (555) 016-3005", "web@meridianrecovery.example"),
+        (
+            "Public Information Chair",
+            "Public Info Desk",
+            "+1 (555) 016-2049",
+            "info@meridianrecovery.example",
+        ),
     ]
     for i, (role, name, phone, email) in enumerate(officers):
-        db.session.add(IntergroupOfficer(role=role, name=name, phone=phone, email=email, sort_order=i))
+        officer = IntergroupOfficer(role=role, name=name, phone=phone, email=email, sort_order=i)
+        db.session.add(officer)
+    db.session.flush()
+    # The last one is who Need help? and the Contact page show.
+    s.help_contact = s.contact_form_contact = f"officer:{officer.id}"
     servants = [
         ("Jordan P.", "outreach@meridianrecovery.example", "+1 (555) 016-4001"),
         ("Casey L.", "secretary@meridianrecovery.example", None),
@@ -1533,7 +1540,7 @@ def seed_demo_data(app):
     _seed_stories(admin)
     _seed_blog(admin)
     _seed_fellowships()
-    _seed_people()
+    _seed_people(s)
     news = BlogCategory.query.filter_by(slug=slugify("Fellowship News")).first()
     _seed_pages(s, libraries, news.id if news else 0)
     _seed_nav(s)
