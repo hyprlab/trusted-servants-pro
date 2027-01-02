@@ -6,6 +6,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+## [6.21.0-marathon.1] — 2027-01-02
+
 ### Changed
 
 - The `mx_daily` section is drawn before `mx_live` and `mx_featured` while both
