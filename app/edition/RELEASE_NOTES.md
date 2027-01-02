@@ -5,11 +5,13 @@ card lists these among TS Pro's own.
 
 ## Unreleased
 
+## 6.21.1-marathon.1 — 2027-01-02 (latest)
+
 Fixes:
 
 - update to TS Pro 6.21.1: security flaws in Pillow, which resizes uploaded images
 
-## 6.21.0-marathon.1 — 2027-01-02 (latest)
+## 6.21.0-marathon.1 — 2027-01-02
 
 Changes:
 
