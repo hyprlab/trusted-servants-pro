@@ -286,81 +286,26 @@ def watchtower_request(rid):
     )
 
 
-@bp.route("/watchtower/requests/<int:rid>/handled", methods=["POST"])
+@bp.route("/watchtower/requests/<int:rid>/replied", methods=["POST"])
 @admin_required
-def watchtower_request_handled(rid):
-    from datetime import datetime
-
-    r = db.session.get(AccessRequest, rid) or abort(404)
-    r.status = "handled" if r.status == "pending" else "pending"
-    r.handled_at = datetime.utcnow() if r.status == "handled" else None
-    db.session.commit()
+def watchtower_request_replied(rid):
+    """An admin clicked Reply: the request stops counting as pending but
+    stays open until it's approved or deleted."""
     from .. import activity
-
-    activity.log(
-        "access_request.handle",
-        entity_type="access_request",
-        entity_id=r.id,
-        summary=f"Marked request from {r.name} <{r.email}> as {r.status}",
-    )
-    return redirect(
-        _safe_return_url(
-            request.form.get("return_url"),
-            "main.watchtower_requests",
-            view=request.form.get("view") or "active",
-        )
-    )
-
-
-@bp.route("/watchtower/requests/<int:rid>/archive", methods=["POST"])
-@admin_required
-def watchtower_request_archive(rid):
-    """Move a handled request into the archive view. Pending requests
-    are auto-flipped to handled at the same time so the archived row
-    has a coherent status. Reversible via ``watchtower_request_unarchive``.
-    """
-    from datetime import datetime
 
     r = db.session.get(AccessRequest, rid) or abort(404)
     if r.status == "pending":
-        r.status = "handled"
+        r.status = "replied"
         r.handled_at = datetime.utcnow()
-    r.is_archived = True
-    r.archived_at = datetime.utcnow()
-    db.session.commit()
-    from .. import activity
-
-    activity.log(
-        "access_request.archive",
-        entity_type="access_request",
-        entity_id=r.id,
-        summary=f"Archived request from {r.name} <{r.email}>",
-    )
-    flash("Request archived", "success")
-    return redirect(
-        _safe_return_url(
-            request.form.get("return_url"),
-            "main.watchtower_requests",
-            view=request.form.get("view") or "active",
+        db.session.commit()
+        activity.log(
+            "access_request.reply",
+            entity_type="access_request",
+            entity_id=r.id,
+            summary=f"Replied to the request from {r.name} <{r.email}>",
         )
-    )
-
-
-@bp.route("/watchtower/requests/<int:rid>/unarchive", methods=["POST"])
-@admin_required
-def watchtower_request_unarchive(rid):
-    r = db.session.get(AccessRequest, rid) or abort(404)
-    r.is_archived = False
-    r.archived_at = None
-    db.session.commit()
-    flash("Request restored from archive", "success")
-    return redirect(
-        _safe_return_url(
-            request.form.get("return_url"),
-            "main.watchtower_requests",
-            view=request.form.get("view") or "archived",
-        )
-    )
+    pending = AccessRequest.query.filter_by(status="pending", is_archived=False).count()
+    return jsonify(ok=True, id=r.id, status=r.status, pending=pending)
 
 
 @bp.route("/watchtower/requests/<int:rid>/delete", methods=["POST"])

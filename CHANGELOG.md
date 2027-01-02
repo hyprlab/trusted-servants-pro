@@ -6,6 +6,56 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.21.1] — 2027-01-02
+
+### Fixed
+
+- `Pillow` 13.0.0 to 13.1.0, a security release. pip-audit reported CVE-2026-137940 (ImageMath, which TS Pro doesn't use), but it also fixes flaws in resizing and in reading JPEG, WebP, TIFF and EXIF data. Its new default for reducing colors touches no call here.
+
+## [6.21.0] — 2027-01-01
+
+### Changed
+
+- An access request's actions are in its card, not the top bar, and the list's menu has the same ones (`watchtower/_request_actions.html`): **Approve & create user**, **Reply** and **Delete**.
+- **Reply** marks a pending request `replied` (`main.watchtower_request_replied`), which takes it out of the pending counts; it stays open. Creating the account marks it `approved` and closes it. The list's tabs are **Open** and **Closed**, with pending requests first.
+
+### Removed
+
+- Mark handled, Reopen, Archive and Restore on access requests, with `main.watchtower_request_handled`, `_archive` and `_unarchive`. Requests archived earlier are under Closed.
+
+### Fixed
+
+- The last section of a split page's side column (`.st-controls`) no longer draws a divider under itself.
+
+## [6.20.1] — 2027-01-01
+
+### Changed
+
+- The filter sidebar of the list pages (`.fb-side`) tints one current row: the first group's, or Activity log when that is open. The groups after it (`.fb-side-filter`) have a radio button in place of each icon, filled on the choice in use, and the sort and the day in use are outlined without the brand color.
+
+## [6.20.0] — 2026-12-31
+
+### Added
+
+- **Reset two-factor** in Settings > Your Access, for every role: after the password, `mfa_begin` holds a replacement secret under its own session key (`setup_secret.REPLACEMENT`), and the old authenticator and recovery codes work until `mfa_enable` has confirmed the new one. Admins had no way to change theirs.
+- **Reset two-factor** in a user's menu (`auth.users_reset_mfa`), which drops the authenticator and recovery codes but keeps two-factor required, so the setup page comes at their next sign-in. It works for other admins; for yourself, use Your Access.
+- `DOCUMENTATION.md` has a section on two-factor sign-in, with what the only admin can do when locked out.
+- **Help contacts** (`app/help_contact.py`, `site_setting.help_contact` and `help_*`, and the same ending in `_2`): the one or two people Need help? shows, chosen in Settings > Global from the officers and the admins, or typed in. Officers and admins are looked up each time.
+- `contact_form_contact` says whom the website's Contact page and contact block show: the help contacts, an officer or nobody. Without recipients, the contact form's messages go to them.
+
+### Changed
+
+- The Public Information Chair's card in Settings > Global is gone, with `main.pic_save` and the `pic_*` settings. On the first start, `_chair_to_officers` moves its details to the chair's row among the officers, which is no longer locked, and chooses that officer for Need help? and the Contact page, so both stay as they were.
+- The setup wizard's second step sets the first help contact.
+- The contact form's default subheading, the tour and the reply signature's placeholder no longer assume a public information committee or chair.
+
+## [6.19.1] — 2026-12-31
+
+### Fixed
+
+- The Markdown editor numbers a list again after an item is added, removed, moved or pasted, as one step to undo (`md_live/lists.js`, split from `editor.js`). A list keeps the number it began with, lists in code are left alone, and so is a number while it is typed.
+- In Firefox, typing over whole lines in the Markdown editor also took the line break after them.
+
 ## [6.19.0] — 2026-12-31
 
 ### Added

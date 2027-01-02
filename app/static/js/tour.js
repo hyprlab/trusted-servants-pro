@@ -54,7 +54,7 @@
     {
       target: '[data-open-modal="pic-help-modal"]',
       title: "Need help?",
-      content: "The Help button opens contact info for your group's Public Information Chair — and it's where you can replay this tour anytime.",
+      content: "The Help button shows who to ask about TS Pro, and it's where you can replay this tour anytime.",
       position: "right",
     },
     {

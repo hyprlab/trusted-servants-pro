@@ -3,6 +3,7 @@
 icons and dynamic backgrounds to fonts, design tokens, the sidebar and role
 tiers. Registered in a fixed order."""
 
+from .. import help_contact
 from .filters import _css_color, _css_length
 from .template_data import (
     _all_blog_categories,
@@ -325,6 +326,7 @@ def _fonts_and_blocks(app):
     app.jinja_env.globals["zt_design_fonts"] = _zt_design_fonts
     app.jinja_env.globals["frontend_font_roles"] = _FONT_ROLES
     app.jinja_env.globals["intergroup_officers"] = _intergroup_officers
+    app.jinja_env.globals["help_contact"] = help_contact
     app.jinja_env.globals["intergroup_officer"] = _intergroup_officer
     app.jinja_env.globals["library_block_data"] = _library_block_data
     app.jinja_env.globals["all_libraries"] = _all_libraries

@@ -7,9 +7,11 @@ from flask import session
 
 from ..crypto import decrypt, encrypt
 
-# One for the page at sign-in, one for Settings > Your Access.
+# One for the page at sign-in, one for Settings > Your Access, and one there
+# for replacing an authenticator, held only once the password was right.
 WIZARD = "mfa_setup_wizard_secret"
 SETTINGS = "mfa_setup_secret"
+REPLACEMENT = "mfa_replacement_secret"
 
 
 def hold(key, secret):

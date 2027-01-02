@@ -57,17 +57,17 @@ class SiteSetting(db.Model):
     dash_show_pic = db.Column(db.Boolean, nullable=False, default=True)
     dash_show_server_metrics = db.Column(db.Boolean, nullable=False, default=True)
     dash_order_json = db.Column(db.Text)  # JSON array of widget keys in display order
-    pic_name = db.Column(db.String(200))
-    pic_email = db.Column(db.String(255))
-    pic_phone = db.Column(db.String(64))
-    # What the fellowship calls this position ("Public Information and
-    # Communications Chair"); empty means Public Information Chair.
-    pic_title = db.Column(db.String(200))
-
-    @property
-    def pic_role_label(self):
-        """The Public Information Chair's title as this fellowship uses it."""
-        return (self.pic_title or "").strip() or "Public Information Chair"
+    # Whom people ask about TS Pro (help_contact.py).
+    help_contact = db.Column(db.String(40))
+    help_title = db.Column(db.String(200))
+    help_name = db.Column(db.String(200))
+    help_email = db.Column(db.String(255))
+    help_phone = db.Column(db.String(64))
+    help_contact_2 = db.Column(db.String(40))
+    help_title_2 = db.Column(db.String(200))
+    help_name_2 = db.Column(db.String(200))
+    help_email_2 = db.Column(db.String(255))
+    help_phone_2 = db.Column(db.String(64))
 
     zoom_tech_enabled = db.Column(db.Boolean, nullable=False, default=False)
     zoom_tech_title = db.Column(db.String(120))
@@ -893,12 +893,12 @@ class SiteSetting(db.Model):
     # ── Contact form (public /contact page) ────────────────────────
     # Independent of the existing /submissionform (which collects
     # announcements + events). The contact form is a generic "get in
-    # touch" page whose submissions email the public information chair
+    # touch" page whose submissions email the contact shown beside it
     # and land in the admin's Contact Form section. Turnstile is
     # reused from the site-wide settings above.
     contact_form_enabled = db.Column(db.Boolean, nullable=False, default=False)
-    # Recipient(s) — comma-separated. Falls back to pic_email then
-    # access_request_to so a fresh install still routes mail somewhere
+    # Recipient(s) — comma-separated. Falls back to the contact beside the
+    # form, then access_request_to, so a fresh install still routes mail somewhere
     # sensible. The form's reply-to header is set to the visitor's
     # address so admins can reply directly from their inbox.
     contact_form_to = db.Column(db.String(500))
@@ -911,12 +911,22 @@ class SiteSetting(db.Model):
     contact_form_show_phone = db.Column(db.Boolean, nullable=False, default=True)
     contact_form_blocks_json = db.Column(db.Text)
     contact_form_slug = db.Column(db.String(120))
-    # Per-channel toggles for the PIC contact panel rendered on the
+    # Who is shown beside the form: "help" for the contact in Need help?,
+    # "officer:3", or nobody (help_contact.on_website).
+    contact_form_contact = db.Column(db.String(40))
+
+    @property
+    def contact_page_email(self):
+        from ..help_contact import on_website
+
+        return ",".join(contact.email for contact in on_website(self) if contact.email)
+
+    # Per-channel toggles for the contact panel rendered on the
     # /contact page aside. Each channel is shown only when (a) the
-    # underlying SiteSetting field is populated AND (b) the matching
+    # contact has that detail AND (b) the matching
     # toggle below is on. Lets admins surface email-only / name-only
-    # combinations without having to clear the dashboard PIC fields
-    # they still want to use elsewhere in the portal.
+    # combinations without having to clear details they still want
+    # to use elsewhere in TS Pro admin.
     contact_form_show_pic_name = db.Column(db.Boolean, nullable=False, default=True)
     contact_form_show_pic_email = db.Column(db.Boolean, nullable=False, default=True)
     contact_form_show_pic_phone = db.Column(db.Boolean, nullable=False, default=True)

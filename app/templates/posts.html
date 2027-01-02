@@ -85,7 +85,7 @@
       {{ side_link(_url({'show': 'pending', 'page': None, 'sort': None}), 'inbox', 'Pending review', status_counts.pending, show == 'pending', 'has-waiting' if status_counts.pending and show != 'pending') }}
       {{ side_link(_url({'show': 'archived', 'page': None, 'sort': None if show == 'pending' else sort}), 'box', 'Archived', status_counts.archived, show == 'archived') }}
     </nav>
-    <nav class="fb-side-group" aria-label="Type">
+    <nav class="fb-side-group fb-side-filter" aria-label="Type">
       <h3 class="fb-side-title">Type</h3>
       {{ side_link(_url({'kind': None, 'page': None}), 'layout-grid', 'All posts', kind_counts.all, kind == 'all') }}
       {{ side_link(_url({'kind': 'announcements', 'page': None}), 'megaphone', 'Announcements', kind_counts.announcements, kind == 'announcements') }}

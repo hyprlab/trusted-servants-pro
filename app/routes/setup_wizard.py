@@ -4,6 +4,7 @@
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
+from .. import help_contact
 from ..crypto import encrypt
 from ..models import User, db
 from .core import _get_site_setting, bp
@@ -20,9 +21,9 @@ WIZARD_STEPS = [
     },
     {
         "n": 2,
-        "key": "pic",
-        "title": "Public Information Chair",
-        "desc": "Shown to members in the Need Help popup. Leave blank if your group doesn't have one yet.",
+        "key": "help",
+        "title": "Who helps with TS Pro?",
+        "desc": "The person or committee people ask when they need help. Everyone who signs in can see it. You can change it later in Settings → Global.",
     },
     {
         "n": 3,
@@ -135,9 +136,7 @@ def setup_step(step):
         elif skipped:
             return _wizard_advance(step)
         elif step == 2:
-            site.pic_name = (request.form.get("pic_name") or "").strip() or None
-            site.pic_email = (request.form.get("pic_email") or "").strip() or None
-            site.pic_phone = (request.form.get("pic_phone") or "").strip() or None
+            help_contact.choose(site, {**request.form, "help_contact": help_contact.OTHER})
             db.session.commit()
             return _wizard_advance(step)
         elif step == 3:

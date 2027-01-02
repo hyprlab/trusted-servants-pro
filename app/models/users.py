@@ -342,16 +342,15 @@ class AccessRequest(db.Model):
     # The account whose email matched the request's, if any, at submission.
     # Plain id, no foreign key: a later-deleted user just stops matching.
     existing_user_id = db.Column(db.Integer)
-    status = db.Column(db.String(16), nullable=False, default="pending")  # pending|handled
+    # pending|replied|approved, and handled on older rows
+    status = db.Column(db.String(16), nullable=False, default="pending")
     # IP the request was submitted from (best-effort, via _client_ip()).
     # Lets an admin block an abusive requester from Watchtower → Requests.
     ip_address = db.Column(db.String(64))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     handled_at = db.Column(db.DateTime)
-    # Soft-archive flag: handled rows that the admin no longer wants
-    # cluttering the active list flip to archived. Independent of
-    # status — an archived row keeps its handled/pending state for
-    # historical context. Browse the archive via ?view=archived.
+    # Closed: set when the request's account is created. Older rows may
+    # have been archived by hand. Browse them via ?view=archived.
     is_archived = db.Column(db.Boolean, nullable=False, default=False)
     archived_at = db.Column(db.DateTime)
 

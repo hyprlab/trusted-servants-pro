@@ -70,16 +70,20 @@
       </ul>
       {% endif %}
 
-      {# ========== Step 2: Public Info Chair ========== #}
-      {% if step_key == 'pic' %}
+      {# ========== Step 2: Help contact ========== #}
+      {% if step_key == 'help' %}
+      {% set _ask = help_contact.chosen(site)[0] %}
+      <label>Position or committee
+        <input type="text" name="help_title" value="{{ _ask.title }}" maxlength="200" placeholder="e.g. Website Committee" autofocus>
+      </label>
       <label>Name
-        <input type="text" name="pic_name" value="{{ site.pic_name or '' }}" autocomplete="name" autofocus>
+        <input type="text" name="help_name" value="{{ _ask.name }}" maxlength="200" autocomplete="name">
       </label>
       <label>Email
-        <input type="email" name="pic_email" value="{{ site.pic_email or '' }}" autocomplete="email">
+        <input type="email" name="help_email" value="{{ _ask.email or current_user.email }}" maxlength="200" autocomplete="email">
       </label>
       <label>Phone
-        <input type="tel" name="pic_phone" value="{{ site.pic_phone or '' }}" autocomplete="tel">
+        <input type="tel" name="help_phone" value="{{ _ask.phone }}" maxlength="60" autocomplete="tel">
       </label>
       {% endif %}
 

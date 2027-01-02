@@ -157,7 +157,7 @@
         if (name)  params.set("prefill_name", name);
         if (phone) params.set("prefill_phone", phone);
         // Carry the originating access-request id so creating the user
-        // auto-marks that request handled + archived (see auth.users_create).
+        // approves and closes that request (see auth.users_create).
         if (rid)   params.set("prefill_rid", rid);
         params.set("_", Date.now().toString());
         const sep = base.includes("?") ? "&" : "?";

@@ -91,7 +91,7 @@
       {{ side_link(_url({'show': 'pending'}), 'inbox', 'Pending review', status_counts.pending, show == 'pending', 'has-waiting' if status_counts.pending and show != 'pending') }}
       {{ side_link(_url({'show': 'archived'}), 'box', 'Archived', status_counts.archived, show == 'archived') }}
     </nav>
-    <nav class="fb-side-group" aria-label="Featured">
+    <nav class="fb-side-group fb-side-filter" aria-label="Featured">
       <h3 class="fb-side-title">Featured</h3>
       {{ side_link(_url({'featured': None}), 'layout-grid', 'All stories', featured_counts[''], not featured) }}
       {{ side_link(_url({'featured': '1'}), 'star', 'Featured only', featured_counts['1'], featured) }}

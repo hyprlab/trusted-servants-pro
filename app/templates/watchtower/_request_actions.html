@@ -1,0 +1,29 @@
+{#- What an admin can do with an access request, on its own card
+   (request.html) and in its row of the list (requests.html, menu=True).
+   Reply opens the admin's mail program and marks an open request as
+   replied (_request_reply_script.html). Approving closes the request
+   (auth.users_create), and deleting it is how one is denied. An email
+   that had an account already (`xu`) gets Reset password instead. -#}
+{% macro request_actions(r, xu, view, menu=False) %}
+{% set btn = 'row-menu-item' if menu else 'btn' %}
+{% if not r.is_archived and not xu %}
+<button type="button" class="{{ btn }}{{ '' if menu else ' btn-primary' }}" data-create-user-from-request data-email="{{ r.email }}"
+        data-name="{{ r.name }}" data-phone="{{ r.phone or '' }}" data-rid="{{ r.id }}">{{ icon('user-plus') }}<span>Approve &amp; create user</span></button>
+{% endif %}
+<a class="{{ btn }}" href="mailto:{{ r.email }}?subject={{ 'Your access request'|urlencode }}"
+   {% if r.status == 'pending' %}data-request-reply="{{ url_for('main.watchtower_request_replied', rid=r.id) }}"{% endif %}>{{ icon('mail') }}<span>Reply</span></a>
+{% if not r.is_archived and xu %}
+<button type="button" class="{{ btn }} js-pwreset-open"
+        data-uid="{{ xu.id }}" data-name="{{ xu.display_name }}" data-email="{{ xu.email or '' }}">{{ icon('key') }}<span>Reset password</span></button>
+{% endif %}
+{% if menu %}<div class="row-menu-sep" role="separator"></div>{% endif %}
+<form method="post" action="{{ url_for('main.watchtower_request_delete', rid=r.id) }}"
+      data-confirm-title="Delete this request?" data-confirm-label="Delete" data-confirm="The request from {{ r.name }} will be deleted for good.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="view" value="{{ view }}">
+  <button type="submit" class="{{ 'row-menu-item row-menu-item-danger' if menu else 'btn btn-danger' }}">{{ icon('trash') }}<span>Delete</span></button>
+</form>
+{% endmacro %}
+
+{# A request's status; the reply script changes it in place. #}
+{% macro request_status(r) %}<span class="badge {% if r.status == 'pending' %}badge-warning{% elif r.status == 'approved' %}badge-success{% else %}badge-muted{% endif %}" data-request-status="{{ r.id }}">{{ r.status }}</span>{% endmacro %}

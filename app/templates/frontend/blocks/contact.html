@@ -1,20 +1,20 @@
-{# Contact / help section with an optional Public Information Chair card. #}
+{# Contact / help section with a card of whoever the Contact page shows. #}
 <section class="fe-section fe-contact" id="contact">
   <div class="fe-container fe-contact-inner">
     <h2>{{ frontend_contact_heading }}</h2>
     {% if frontend_contact_body %}
     <div class="fe-contact-body">{{ frontend_contact_body|markdown }}</div>
     {% endif %}
-    {% if site and site.pic_name %}
+    {% for _who in help_contact.on_website(site) if _who.name %}
     <div class="fe-contact-card">
-      <div class="fe-contact-role">{{ site.pic_role_label }}</div>
-      <div class="fe-contact-name">{{ site.pic_name }}</div>
+      <div class="fe-contact-role">{{ _who.title }}</div>
+      <div class="fe-contact-name">{{ _who.name }}</div>
       <div class="fe-contact-lines">
-        {% if site.pic_phone %}<a href="tel:{{ site.pic_phone }}">{{ site.pic_phone }}</a>{% endif %}
-        {% if site.pic_phone and site.pic_email %} · {% endif %}
-        {% if site.pic_email %}<a href="mailto:{{ site.pic_email }}">{{ site.pic_email }}</a>{% endif %}
+        {% if _who.phone %}<a href="tel:{{ _who.phone }}">{{ _who.phone }}</a>{% endif %}
+        {% if _who.phone and _who.email %} · {% endif %}
+        {% if _who.email %}<a href="mailto:{{ _who.email }}">{{ _who.email }}</a>{% endif %}
       </div>
     </div>
-    {% endif %}
+    {% endfor %}
   </div>
 </section>

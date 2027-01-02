@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """An admin's controls over one account's access: unlocking it, sending it a
-link for a new password or assigning one, allowing self-service reset and requiring
-two-factor sign-in."""
+link for a new password or assigning one, allowing self-service reset, and requiring
+or resetting two-factor sign-in."""
 
 from datetime import datetime
 
@@ -162,6 +162,34 @@ def users_set_reset_allowed(uid):
     return redirect(
         url_for("auth.users", embed=1) if request.form.get("embed") == "1" else url_for("auth.users")
     )
+
+
+@bp.route("/users/<int:uid>/reset-mfa", methods=["POST"])
+@login_required
+def users_reset_mfa(uid):
+    """For someone who lost their authenticator and their recovery codes:
+    both stop working, and they set up a new one at their next sign-in, once
+    their password is accepted. One's own is replaced in Your Access, which
+    takes the password."""
+    from .. import activity
+
+    if not current_user.is_admin():
+        return redirect(url_for("main.index"))
+    user = db.session.get(User, uid)
+    if user is None:
+        flash("User not found", "danger")
+    elif user.id == current_user.id:
+        flash("Reset your own two-factor in Your Access", "danger")
+    elif not user.mfa_enabled:
+        flash(f"{user.display_name} has no two-factor to reset", "danger")
+    else:
+        user.forget_authenticator()
+        user.mfa_required = True
+        db.session.commit()
+        said = f"Reset two-factor for {user.email}"
+        activity.log("mfa.reset", entity_type="user", entity_id=user.id, summary=said)
+        flash(f"Two-factor reset. {user.display_name} sets it up again at the next sign-in.", "success")
+    return _back()
 
 
 @bp.route("/users/<int:uid>/mfa", methods=["POST"])

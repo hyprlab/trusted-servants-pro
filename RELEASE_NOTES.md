@@ -9,7 +9,54 @@ widget.
 
 ## Unreleased
 
-## 6.19.0 — 2026-12-31 (latest)
+## 6.21.1 — 2027-01-02 (latest)
+
+Fixes:
+
+- security flaws in Pillow, which resizes uploaded images
+
+## 6.21.0 — 2027-01-01
+
+Changes:
+
+- Approve & create user, Reply and Delete buttons in each access request
+- Mark handled and Archive removed from access requests
+- Access requests marked as replied or approved
+- Open and Closed tabs for access requests
+
+Fixes:
+
+- stray line at the end of side columns
+
+## 6.20.1 — 2027-01-01
+
+Changes:
+
+- List pages highlight one row in the side panel; the other filters have radio buttons
+
+## 6.20.0 — 2026-12-31
+
+New features:
+
+- Reset two-factor in Your Access, to move to a new phone or authenticator
+- Admins can reset two-factor for someone who lost their authenticator, other admins included
+- Help contacts in Settings > Global: one or two officers, admins or committees to show in Need help?
+- Contact page can show the help contacts or any officer
+
+Changes:
+
+- Public Information Chair is an officer like any other, without a card of their own
+- First-run setup asks who helps with TS Pro
+- Contact page without its own subheading no longer mentions a public information committee
+
+## 6.19.1 — 2026-12-31
+
+Fixes:
+
+- Markdown editor: numbered lists kept their old numbers when an item was removed, moved or pasted in
+- Markdown editor: typing over whole lines in Firefox joined the next line to them
+
+## 6.19.0 — 2026-12-31
 
 New features:
 

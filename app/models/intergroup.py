@@ -33,8 +33,8 @@ class IntergroupOfficer(db.Model):
     phone = db.Column(db.String(64))
     email = db.Column(db.String(255))
     sort_order = db.Column(db.Integer, nullable=False, default=0)
-    # The one row that mirrors the Public Information Chair card (its
-    # title, name, phone and email); kept in step by routes._sync_pic_officer.
+    # Unused since 6.20: marked the row that mirrored the Public Information
+    # Chair card. Kept because the column takes no NULL.
     is_pic = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

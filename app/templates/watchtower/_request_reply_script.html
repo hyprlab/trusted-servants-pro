@@ -1,0 +1,25 @@
+<script>
+(function () {
+  // Once per document: Watchtower's tabs bring this in again (tspSwapPage).
+  if (window.__wtReqReply) return;
+  window.__wtReqReply = true;
+  // Reply opens the mail program, which says nothing back, so the click is
+  // what marks the request as replied.
+  document.addEventListener('click', async function (ev) {
+    var link = ev.target.closest('[data-request-reply]');
+    if (!link) return;
+    var res = await fetch(link.dataset.requestReply, { method: 'POST', keepalive: true }).catch(function () {});
+    if (!res || !res.ok) return;
+    var data = await res.json();
+    document.querySelectorAll('[data-request-status="' + data.id + '"]').forEach(function (el) {
+      el.textContent = data.status;
+      el.classList.replace('badge-warning', 'badge-muted');
+    });
+    document.querySelectorAll('.wt-tabs [data-live-chip="pending_access"]').forEach(function (el) {
+      el.textContent = data.pending;
+      el.hidden = !data.pending;
+    });
+    link.removeAttribute('data-request-reply');
+  });
+})();
+</script>

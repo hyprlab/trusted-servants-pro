@@ -620,13 +620,15 @@ html.in-settings .embed-content { padding-bottom: var(--save-bar-room); }
 }
 .settings-pane[data-pane="email"] .data-card label.check input { width: auto; margin: 0; }
 .settings-pane[data-pane="email"] .data-card input,
-.settings-pane[data-pane="email"] .data-card select {
+.settings-pane[data-pane="email"] .data-card select,
+.mfa-pw-input, .mfa-code-input {
   padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--panel); color: var(--text);
   font-size: var(--fs-sm); font-weight: 400;
 }
 .settings-pane[data-pane="email"] .data-card input:focus,
-.settings-pane[data-pane="email"] .data-card select:focus {
+.settings-pane[data-pane="email"] .data-card select:focus,
+.mfa-pw-input:focus, .mfa-code-input:focus {
   outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft);
 }
 @media (max-width: 640px) {
