@@ -47,10 +47,8 @@ _ENDPOINTS = {
     "main.reply_signature_save",
     "main.watchtower_rc_abuse_resolve",
     "main.watchtower_request",
-    "main.watchtower_request_archive",
     "main.watchtower_request_delete",
-    "main.watchtower_request_handled",
-    "main.watchtower_request_unarchive",
+    "main.watchtower_request_replied",
     "main.watchtower_requests",
 }
 

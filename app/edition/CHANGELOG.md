@@ -11,6 +11,8 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 - The `mx_daily` section is drawn before `mx_live` and `mx_featured` while both
   are empty (`lead_with_daily`). The saved page keeps its order.
 - `mx_featured` draws nothing without marathons, as `mx_live` and `mx_daily` do.
+- TS Pro 6.21.0. Its access request screens stay closed here, the new address
+  for a reply included.
 
 ## [6.20.1-marathon.1] — 2027-01-01
 

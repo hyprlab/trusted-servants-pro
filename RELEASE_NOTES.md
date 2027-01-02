@@ -9,7 +9,20 @@ widget.
 
 ## Unreleased
 
-## 6.20.1 — 2027-01-01 (latest)
+## 6.21.0 — 2027-01-01 (latest)
+
+Changes:
+
+- Approve & create user, Reply and Delete buttons in each access request
+- Mark handled and Archive removed from access requests
+- Access requests marked as replied or approved
+- Open and Closed tabs for access requests
+
+Fixes:
+
+- stray line at the end of side columns
+
+## 6.20.1 — 2027-01-01
 
 Changes:
 

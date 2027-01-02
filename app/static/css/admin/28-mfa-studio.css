@@ -170,7 +170,7 @@
 .st-studio .card-head h2 { display: flex; align-items: center; gap: var(--gap-xs); }
 .st-actions { display: flex; gap: var(--gap-sm); flex-wrap: wrap; }
 .st-panel[hidden] { display: none; }
-.st-panel > .ds-group:last-child { border-bottom: 0; }
+.st-panel > .ds-group:last-child, .st-controls > .ds-group:last-child { border-bottom: 0; }
 .st-panel-intro { margin: 0; padding: 14px var(--card-pad-x) 0; font-size: var(--fs-sm); color: var(--muted); }
 .st-na { margin: 12px 18px 0; padding: 10px 12px; border-radius: var(--r-md); font-size: var(--fs-sm);
   background: color-mix(in srgb, #f59e0b 12%, transparent); color: var(--text);

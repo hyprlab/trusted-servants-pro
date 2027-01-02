@@ -36,7 +36,7 @@ def users():
 
 
 def _close_access_request(raw_rid, user):
-    """Mark an access request handled + archived after its account is
+    """Mark an access request approved and close it after its account is
     created. ``raw_rid`` is the form-supplied id (may be blank/garbage);
     a missing or already-archived row is a silent no-op so manual user
     creation is unaffected. Returns the archived request id on success
@@ -51,7 +51,7 @@ def _close_access_request(raw_rid, user):
     r = db.session.get(AccessRequest, rid)
     if not r or r.is_archived:
         return None
-    r.status = "handled"
+    r.status = "approved"
     r.handled_at = datetime.utcnow()
     r.is_archived = True
     r.archived_at = datetime.utcnow()
@@ -59,10 +59,10 @@ def _close_access_request(raw_rid, user):
     from .. import activity
 
     activity.log(
-        "access_request.archive",
+        "access_request.approve",
         entity_type="access_request",
         entity_id=r.id,
-        summary=f"Archived request from {r.name} <{r.email}> (created user {user.email})",
+        summary=f"Approved request from {r.name} <{r.email}> (created user {user.email})",
     )
     return r.id
 

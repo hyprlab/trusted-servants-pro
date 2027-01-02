@@ -9,6 +9,7 @@ Changes:
 
 - Every day of the year comes first on the homepage while nothing is on now or coming up
 - Coming up is hidden while it has no marathons
+- update to TS Pro 6.21.0: no stray line at the end of side columns
 
 ## 6.20.1-marathon.1 — 2027-01-01 (latest)
 

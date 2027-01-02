@@ -6,6 +6,21 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 ## [Unreleased]
 
+## [6.21.0] — 2027-01-01
+
+### Changed
+
+- An access request's actions are in its card, not the top bar, and the list's menu has the same ones (`watchtower/_request_actions.html`): **Approve & create user**, **Reply** and **Delete**.
+- **Reply** marks a pending request `replied` (`main.watchtower_request_replied`), which takes it out of the pending counts; it stays open. Creating the account marks it `approved` and closes it. The list's tabs are **Open** and **Closed**, with pending requests first.
+
+### Removed
+
+- Mark handled, Reopen, Archive and Restore on access requests, with `main.watchtower_request_handled`, `_archive` and `_unarchive`. Requests archived earlier are under Closed.
+
+### Fixed
+
+- The last section of a split page's side column (`.st-controls`) no longer draws a divider under itself.
+
 ## [6.20.1] — 2027-01-01
 
 ### Changed

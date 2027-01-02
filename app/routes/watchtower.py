@@ -598,9 +598,8 @@ def _blocked_ips(requests):
 @bp.route("/watchtower/requests")
 @admin_required
 def watchtower_requests():
-    """Access-request inbox and the password links. Action URLs
-    (mark handled, archive, delete) still post to the legacy
-    /access-requests/<id>/* endpoints so back-compat is automatic."""
+    """Access-request inbox and the password links. ``view=archived`` is
+    the Closed tab: requests whose account was created."""
     view = (request.args.get("view") or "active").strip().lower()
     if view not in ("active", "archived"):
         view = "active"
@@ -612,7 +611,7 @@ def watchtower_requests():
         ).all()
     else:
         q = q.filter(AccessRequest.is_archived.is_(False))
-        items = q.order_by(AccessRequest.status.asc(), AccessRequest.created_at.desc()).all()
+        items = q.order_by((AccessRequest.status != "pending").asc(), AccessRequest.created_at.desc()).all()
     archived_count = AccessRequest.query.filter_by(is_archived=True).count()
     active_count = AccessRequest.query.filter_by(is_archived=False).count()
     # Accounts whose email matched a request's when it came in.
