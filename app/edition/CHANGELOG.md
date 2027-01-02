@@ -6,6 +6,11 @@ number ([RELEASING.md](../../docs/RELEASING.md#editions)).
 
 ## [Unreleased]
 
+### Fixed
+
+- TS Pro 6.21.1, with `Pillow` 13.1.0. Artwork and logos that groups upload go
+  through it.
+
 ## [6.21.0-marathon.1] — 2027-01-02
 
 ### Changed
