@@ -62,9 +62,9 @@ The Users list shows where each account stands at a glance:
 !!! warning "Turning the requirement off clears existing 2FA"
     Turning a user's **Require two-factor (2FA)** option off doesn't just drop the
     requirement — it clears their stored secret and recovery codes. If they want
-    2FA again afterward, they'll set it up fresh. This is also how a second
-    admin rescues someone who has lost both their phone and their recovery codes
-    (see *If you lose your device* below).
+    2FA again afterward, they'll set it up fresh. For someone who lost their
+    phone and their recovery codes, use **Reset two-factor** instead, which keeps
+    the requirement (see *If you lose your device* below).
 
 ## The login experience
 
@@ -107,24 +107,44 @@ unlocked, walked-up-to session can't quietly strip the second factor — and it
 means you can still turn 2FA off even if your authenticator device is gone, as
 long as you know your password.
 
+## Moving to a new phone or app
+
+1. Go to **Settings → Your Access** and choose **Reset two-factor**.
+2. Confirm your password.
+3. Scan the new code and type what the app shows.
+
+The old authenticator works until you finish. You get new recovery codes, and
+the old ones stop working.
+
 ## If you lose your device
 
 In order of preference:
 
 1. **Use a recovery code** at the login code prompt. It signs you in once; then
-   set up your authenticator again and regenerate recovery codes.
-2. **Ask another admin** to turn the **Two-factor** requirement off for your
-   account under Settings → Users. That clears the stuck 2FA so you can sign in
-   with just your password, then re-enrol.
+   choose **Reset two-factor** in **Settings → Your Access**.
+2. **Ask another admin** to open **Settings → Users** and choose **Reset
+   two-factor** in your account's menu. You sign in with your password and set
+   it up again.
 
-!!! warning "The sole-admin case"
-    If you're the only admin and you lose *both* your authenticator and every
-    recovery code, no one else can clear the requirement for you. This is
-    exactly what the recovery codes are for — store them somewhere separate from
-    your phone (a password manager, a printout in a safe) when you enable 2FA.
+!!! note "For the admin doing the reset"
+    Make sure it is them asking. Until they have set it up again, the password
+    alone gets into the account.
+
+### The only admin, locked out
+
+If you're the only admin and you lose *both* your authenticator and every
+recovery code, no one else can reset it for you. Store the codes somewhere
+separate from your phone (a password manager, a printout in a safe) when you
+enable 2FA. Without them, run this on the server with your own email address:
+
+```sh
+docker exec tspro python -c "import sqlite3, sys; c = sqlite3.connect('/data/tsp.db'); n = c.execute('UPDATE user SET mfa_enabled = 0, mfa_secret_enc = NULL, mfa_recovery_codes_json = NULL WHERE lower(email) = lower(?)', sys.argv[1:]).rowcount; c.commit(); print(n, 'account reset')" you@example.org
+```
+
+Then sign in with your password.
 
 ## What gets logged
 
 2FA events are recorded in the activity log for admin visibility: enabling and
-disabling, regenerating recovery codes, the setup wizard being shown or skipped,
+disabling, resetting, regenerating recovery codes, the setup wizard being shown or skipped,
 a successful code, a sign-in via recovery code, and failed code attempts.
