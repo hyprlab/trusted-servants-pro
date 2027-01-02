@@ -9,6 +9,10 @@ widget.
 
 ## Unreleased
 
+Fixes:
+
+- security flaws in Pillow, which resizes uploaded images
+
 ## 6.21.0 — 2027-01-01 (latest)
 
 Changes:
